@@ -1,5 +1,5 @@
 
-# Continuum Explorer Memories
+# Memories Explorer
 <img width="72" height="72" alt="ic_launcher" src="https://github.com/user-attachments/assets/4da8432b-f41d-443b-af68-88bec19c9cd7" />
 
  ### [**User manual**](https://github.com/johakovi/Continuum-Explorer-Memories/wiki)
@@ -7,7 +7,7 @@
 Multifunctional filemanager, for working with your files or just to play your media!
 Works with tablets, desktops and phones. UI Adapts to your device screen.
 
-_Note: This project was originally forked from [troikoss / Continuum Explorer](https://github.com/troikoss/Continuum-Explorer), but now it works as standalone._
+_Note: This project was originally forked from [troikoss / Continuum Explorer](https://github.com/troikoss/Continuum-Explorer), but now it works as standalone. Old name for this app was Continuum Explorer Memories and new name is Memories Explorer_
 
 
 
