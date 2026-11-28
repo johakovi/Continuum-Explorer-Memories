@@ -544,6 +544,7 @@
     <string name="settings_donate">Bağış Yap</string>
     <string name="settings_donate_desc">Geliştiriciye bağış yaparak projenin sürdürülmesine yardımcı olun &lt;3</string>
     <string name="settings_report_bug">Hata Bildir</string>
+    <string name="settings_report_game">Destek için oyun bildir</string>
 
     <string name="shizuku_status">Shizuku Durumu</string>
     <string name="shizuku_status_authorized">Yetkili</string>
@@ -613,4 +614,8 @@
     <string name="format_tool_open_system_settings">Sistem Depolama Ayarlarını Aç</string>
     <string name="clipboard_to_be_copied">Kopyalanacak (%1$d)</string>
     <string name="clipboard_to_be_moved">Taşınacak (%1$d)</string>
+    <string name="menu_remove_from_playlist">Oynatma listesinden kaldır</string>
+    <string name="menu_remove_from_favourites">Favorilerden kaldır</string>
+    <string name="msg_removed_from_playlist">Oynatma listesinden kaldırıldı</string>
+    <string name="msg_removed_from_favourites">Favorilerden kaldırıldı</string>
 </resources>

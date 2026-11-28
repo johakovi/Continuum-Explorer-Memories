@@ -564,6 +564,7 @@
     <string name="settings_donate">Donera</string>
     <string name="settings_donate_desc">Hjälp till att underhålla projektet genom att donera till utvecklaren &lt;3</string>
     <string name="settings_report_bug">Rapportera en bugg</string>
+    <string name="settings_report_game">Rapportera ett spel för support</string>
 
     <string name="shizuku_status">Shizuku-status</string>
     <string name="shizuku_status_authorized">Auktoriserad</string>
@@ -633,4 +634,8 @@
     <string name="format_tool_open_system_settings">Öppna systemets lagringsinställningar</string>
     <string name="clipboard_to_be_copied">Att kopiera (%1$d)</string>
     <string name="clipboard_to_be_moved">Att flytta (%1$d)</string>
+    <string name="menu_remove_from_playlist">Ta bort från spellista</string>
+    <string name="menu_remove_from_favourites">Ta bort från favoriter</string>
+    <string name="msg_removed_from_playlist">Borttagen från spellista</string>
+    <string name="msg_removed_from_favourites">Borttagen från favoriter</string>
 </resources>

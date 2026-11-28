@@ -563,6 +563,7 @@
     <string name="settings_donate">Spenden</string>
     <string name="settings_donate_desc">Helfen Sie mit, das Projekt durch eine Spende an den Entwickler zu unterstützen &lt;3</string>
     <string name="settings_report_bug">Fehler melden</string>
+    <string name="settings_report_game">Spiel zur Unterstützung melden</string>
 
     <string name="shizuku_status">Shizuku-Status</string>
     <string name="shizuku_status_authorized">Autorisiert</string>
@@ -633,4 +634,8 @@
     <string name="format_tool_open_system_settings">System-Speichereinstellungen öffnen</string>
     <string name="clipboard_to_be_copied">Zu kopieren (%1$d)</string>
     <string name="clipboard_to_be_moved">Zu verschieben (%1$d)</string>
+    <string name="menu_remove_from_playlist">Aus Playlist entfernen</string>
+    <string name="menu_remove_from_favourites">Aus Favoriten entfernen</string>
+    <string name="msg_removed_from_playlist">Aus Playlist entfernt</string>
+    <string name="msg_removed_from_favourites">Aus Favoriten entfernt</string>
 </resources>

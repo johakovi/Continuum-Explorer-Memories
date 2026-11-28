@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Done
@@ -733,6 +734,14 @@ fun SettingsScreen(onBack: () -> Unit) {
                 leadingContent = { Icon(Icons.Default.BugReport, contentDescription = null) },
                 modifier = Modifier.clickable {
                     uriHandler.openUri("https://github.com/johakovi/Continuum-Explorer-Memories/issues/new/choose")
+                }
+            )
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_report_game)) },
+                leadingContent = { Icon(Icons.Default.Gamepad, contentDescription = null) },
+                modifier = Modifier.clickable {
+                    uriHandler.openUri("https://github.com/johakovi/Continuum-Explorer-Memories/issues/new?template=add-a-game-for-game-manager.md")
                 }
             )
 

@@ -564,6 +564,7 @@
     <string name="settings_donate">Lahjoita</string>
     <string name="settings_donate_desc">Auta ylläpitämään projektia lahjoittamalla kehittäjälle &lt;3</string>
     <string name="settings_report_bug">Ilmoita virheestä</string>
+    <string name="settings_report_game">Ilmoita pelistä tukea varten</string>
 
     <string name="shizuku_status">Shizuku-tila</string>
     <string name="shizuku_status_authorized">Valtuutettu</string>
@@ -633,4 +634,8 @@
     <string name="format_tool_open_system_settings">Avaa järjestelmän tallennustila-asetukset</string>
     <string name="clipboard_to_be_copied">Kopioitavana (%1$d)</string>
     <string name="clipboard_to_be_moved">Siirrettävänä (%1$d)</string>
+    <string name="menu_remove_from_playlist">Poista soittolistasta</string>
+    <string name="menu_remove_from_favourites">Poista suosikeista</string>
+    <string name="msg_removed_from_playlist">Poistettu soittolistasta</string>
+    <string name="msg_removed_from_favourites">Poistettu suosikeista</string>
 </resources>

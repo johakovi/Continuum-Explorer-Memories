@@ -587,6 +587,7 @@
     <string name="settings_donate">Doar</string>
     <string name="settings_donate_desc">Ajude a manter o projeto doando para o desenvolvedor &lt;3</string>
     <string name="settings_report_bug">Relatar um bug</string>
+    <string name="settings_report_game">Relatar um jogo para suporte</string>
 
     <!-- Inactivity Settings -->
     <string name="settings_system">Sistema e Bateria</string>
@@ -633,4 +634,8 @@
     <string name="format_tool_open_system_settings">Abrir configurações de armazenamento do sistema</string>
     <string name="clipboard_to_be_copied">Para copiar (%1$d)</string>
     <string name="clipboard_to_be_moved">Para mover (%1$d)</string>
+    <string name="menu_remove_from_playlist">Remover da lista de reprodução</string>
+    <string name="menu_remove_from_favourites">Remover dos favoritos</string>
+    <string name="msg_removed_from_playlist">Removido da lista de reprodução</string>
+    <string name="msg_removed_from_favourites">Removido dos favoritos</string>
 </resources>

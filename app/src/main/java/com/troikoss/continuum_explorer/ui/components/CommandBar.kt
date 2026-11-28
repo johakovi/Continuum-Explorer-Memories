@@ -379,8 +379,8 @@ fun CommandBar(
                     val isPlaylist = appState.currentPath != null && (appState.currentPath!!.name.endsWith(".m3u", true) || appState.currentPath!!.name.endsWith(".m3u8", true) || appState.currentPath!!.name.endsWith(".wpl", true))
                     val isFavourites = appState.getCurrentStorageKey() == "virtual://music/favourites"
                     val deleteLabel = when {
-                        isPlaylist -> "Remove from playlist"
-                        isFavourites -> "Remove from favourites"
+                        isPlaylist -> stringResource(R.string.menu_remove_from_playlist)
+                        isFavourites -> stringResource(R.string.menu_remove_from_favourites)
                         else -> stringResource(R.string.menu_delete)
                     }
 

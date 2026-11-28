@@ -223,7 +223,7 @@ fun FileExplorerState.deleteSelection(forcePermanent: Boolean = false) {
             withContext(Dispatchers.Main) { selectionManager.clear() }
             GlobalEvents.triggerRefresh()
         }
-        Toast.makeText(context, "Removed from playlist", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.msg_removed_from_playlist), Toast.LENGTH_SHORT).show()
         return
     }
 
@@ -235,7 +235,7 @@ fun FileExplorerState.deleteSelection(forcePermanent: Boolean = false) {
             withContext(Dispatchers.Main) { selectionManager.clear() }
             GlobalEvents.triggerRefresh()
         }
-        Toast.makeText(context, "Removed from favourites", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.msg_removed_from_favourites), Toast.LENGTH_SHORT).show()
         return
     }
 

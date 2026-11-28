@@ -563,6 +563,7 @@
     <string name="settings_donate">후원하기</string>
     <string name="settings_donate_desc">개발자 후원을 통해 프로젝트 유지보수를 도와주세요 &lt;3</string>
     <string name="settings_report_bug">버그 신고</string>
+    <string name="settings_report_game">지원용 게임 신고</string>
 
     <string name="shizuku_status">Shizuku 상태</string>
     <string name="shizuku_status_authorized">권한 부여됨</string>
@@ -632,4 +633,8 @@
     <string name="format_tool_open_system_settings">시스템 저장소 설정 열기</string>
     <string name="clipboard_to_be_copied">복사할 항목 (%1$d)</string>
     <string name="clipboard_to_be_moved">이동할 항목 (%1$d)</string>
+    <string name="menu_remove_from_playlist">재생 목록에서 제거</string>
+    <string name="menu_remove_from_favourites">즐겨찾기에서 제거</string>
+    <string name="msg_removed_from_playlist">재생 목록에서 제거됨</string>
+    <string name="msg_removed_from_favourites">즐겨찾기에서 제거됨</string>
 </resources>

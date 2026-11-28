@@ -564,6 +564,7 @@
     <string name="settings_donate">捐赠</string>
     <string name="settings_donate_desc">通过向开发者捐赠来帮助维护项目 &lt;3</string>
     <string name="settings_report_bug">报告错误</string>
+    <string name="settings_report_game">报告游戏以获取支持</string>
 
     <string name="settings_network_services">网络服务</string>
     <string name="settings_ftp_server">FTP 服务器</string>
@@ -633,4 +634,8 @@
     <string name="format_tool_open_system_settings">打开系统存储设置</string>
     <string name="clipboard_to_be_copied">待复制 (%1$d)</string>
     <string name="clipboard_to_be_moved">待移动 (%1$d)</string>
+    <string name="menu_remove_from_playlist">从播放列表中移除</string>
+    <string name="menu_remove_from_favourites">从收藏夹中移除</string>
+    <string name="msg_removed_from_playlist">已从播放列表中移除</string>
+    <string name="msg_removed_from_favourites">已从收藏夹中移除</string>
 </resources>
