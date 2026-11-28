@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
@@ -375,8 +376,16 @@ fun CommandBar(
                 }
 
                 if (!isInRecycleBin) {
+                    val isPlaylist = appState.currentPath != null && (appState.currentPath!!.name.endsWith(".m3u", true) || appState.currentPath!!.name.endsWith(".m3u8", true) || appState.currentPath!!.name.endsWith(".wpl", true))
+                    val isFavourites = appState.getCurrentStorageKey() == "virtual://music/favourites"
+                    val deleteLabel = when {
+                        isPlaylist -> "Remove from playlist"
+                        isFavourites -> "Remove from favourites"
+                        else -> stringResource(R.string.menu_delete)
+                    }
+
                     CommandButton(
-                        text = stringResource(R.string.menu_delete),
+                        text = deleteLabel,
                         icon = Icons.Default.Delete,
                         onClick = { appState.deleteSelection() },
                     )
@@ -395,6 +404,23 @@ fun CommandBar(
                         onClick = { appState.deleteSelection(forcePermanent = true) },
                     )
                 }
+                val hasAudioOrMusic = selectionManager.selectedItems.any { item ->
+                    item.mimeType?.startsWith("audio/") == true ||
+                    setOf("mp3", "wav", "ogg", "m4a", "aac", "flac").contains(item.name.substringAfterLast('.', "").lowercase()) ||
+                    item.isDirectory ||
+                    appState.libraryItem == LibraryItem.Music
+                }
+                if (hasAudioOrMusic && !isInRecycleBin) {
+                    CommandButton(
+                        text = stringResource(R.string.menu_add_to_playlist),
+                        icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                        onClick = { isTouch ->
+                            appState.addToPlaylist(selectionManager.selectedItems.toList())
+                            if (isTouch) selectionManager.clear()
+                        }
+                    )
+                }
+
                 CommandButton(
                     text = stringResource(R.string.menu_properties),
                     icon = Icons.Default.Info,

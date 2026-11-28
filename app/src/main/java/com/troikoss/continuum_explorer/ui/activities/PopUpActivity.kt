@@ -266,6 +266,7 @@ fun AdaptiveButtonBar(
 fun AddToPlaylistContent(onDismiss: () -> Unit) {
     val playlists = FileOperationsManager.playlistOptions
     val song = FileOperationsManager.songToAddToPlaylist.value
+    val songs = FileOperationsManager.songsToAddToPlaylist
 
     Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
         Text(
@@ -274,8 +275,14 @@ fun AddToPlaylistContent(onDismiss: () -> Unit) {
             modifier = Modifier.padding(bottom = 16.dp)
         )
         
+        val displayText = when {
+            songs.size > 1 -> "${songs.size} ${stringResource(R.string.menu_music)}"
+            song != null -> song.name
+            else -> ""
+        }
+
         Text(
-            text = song?.name ?: "",
+            text = displayText,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(bottom = 16.dp),

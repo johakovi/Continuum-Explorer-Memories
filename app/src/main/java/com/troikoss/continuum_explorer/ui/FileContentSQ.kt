@@ -36,7 +36,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridLayoutInfo
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.CircularProgressIndicator
@@ -753,17 +753,17 @@ private fun FileGrid(
         contentPadding = if (viewMode == ViewMode.DETAILS) PaddingValues(bottom = fadeHeight)
         else PaddingValues(top = 16.dp, start = 16.dp, end = 16.dp, bottom = 16.dp + fadeHeight)
     ) {
-        items(
+        itemsIndexed(
             items = appState.files,
-            key = { it.absolutePath },
-            contentType = { file ->
+            key = { index, file -> "${file.providerId}_${file.absolutePath}_$index" },
+            contentType = { _, file ->
                 when {
                     file.isDirectory -> "folder"
                     file.isArchiveEntry -> "archive_entry"
                     else -> "file"
                 }
             }
-        ) { file ->
+        ) { _, file ->
 
             val isHovered by remember(file, dragActive) {
                 derivedStateOf {

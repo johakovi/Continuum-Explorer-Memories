@@ -34,29 +34,28 @@ fun MusicHeader(appState: FileExplorerState, scrollState: ScrollState) {
         ) {
             Spacer(Modifier.width(iconSize + 12.dp))
 
-            Text(
-                text = "Track",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.width(nameColumnWidth)
+            SortableHeaderLabel(
+                label = "Track",
+                modifier = Modifier.width(nameColumnWidth),
+                isActive = appState.folderConfigs.sortParams.columnType == FileColumnType.NAME,
+                order = appState.folderConfigs.sortParams.order,
+                onClick = { appState.folderConfigs.toggleSort(FileColumnType.NAME, appState.getCurrentStorageKey()) { appState.refresh() } }
             )
 
-            Text(
-                text = "Artist",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .width(150.dp)
-                    .padding(start = 8.dp)
+            SortableHeaderLabel(
+                label = "Artist",
+                modifier = Modifier.width(150.dp).padding(start = 8.dp),
+                isActive = appState.folderConfigs.sortParams.columnType == FileColumnType.TYPE,
+                order = appState.folderConfigs.sortParams.order,
+                onClick = { appState.folderConfigs.toggleSort(FileColumnType.TYPE, appState.getCurrentStorageKey()) { appState.refresh() } }
             )
 
-            Text(
-                text = "Duration",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .width(100.dp)
-                    .padding(start = 8.dp)
+            SortableHeaderLabel(
+                label = "Duration",
+                modifier = Modifier.width(100.dp).padding(start = 8.dp),
+                isActive = appState.folderConfigs.sortParams.columnType == FileColumnType.SIZE,
+                order = appState.folderConfigs.sortParams.order,
+                onClick = { appState.folderConfigs.toggleSort(FileColumnType.SIZE, appState.getCurrentStorageKey()) { appState.refresh() } }
             )
         }
     }

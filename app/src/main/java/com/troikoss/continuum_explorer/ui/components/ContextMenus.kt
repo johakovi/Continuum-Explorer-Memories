@@ -473,6 +473,23 @@ fun ItemContextMenu(
                     trailingIcon = { CtrlShortcut("A") }
                 )
 
+                val hasAudioOrMusic = selectedItems.any { item ->
+                    item.mimeType?.startsWith("audio/") == true ||
+                    setOf("mp3", "wav", "ogg", "m4a", "aac", "flac").contains(item.name.substringAfterLast('.', "").lowercase()) ||
+                    item.isDirectory ||
+                    appState.libraryItem == LibraryItem.Music
+                }
+                if (hasAudioOrMusic && !isInRecycleBin) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.menu_add_to_playlist)) },
+                        onClick = {
+                            onDismiss()
+                            appState.addToPlaylist(selectedItems)
+                        },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) }
+                    )
+                }
+
                 if (!isInRecycleBin) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.menu_rename)) },
@@ -538,20 +555,30 @@ fun ItemContextMenu(
                 }
 
                 if (!isInRecycleBin) {
+                    val isPlaylist = appState.currentPath != null && (appState.currentPath!!.name.endsWith(".m3u", true) || appState.currentPath!!.name.endsWith(".m3u8", true) || appState.currentPath!!.name.endsWith(".wpl", true))
+                    val isFavourites = appState.getCurrentStorageKey() == "virtual://music/favourites"
+                    val deleteLabel = when {
+                        isPlaylist -> "Remove from playlist"
+                        isFavourites -> "Remove from favourites"
+                        else -> stringResource(R.string.menu_delete)
+                    }
+
                     DropdownMenuItem(
-                        text = { Text(stringResource(R.string.menu_delete)) },
+                        text = { Text(deleteLabel) },
                         onClick = {
                             appState.deleteSelection()
                             onDismiss()
                         },
                         leadingIcon = { Icon(Icons.Default.Delete, null) },
-                        trailingIcon = {
-                            Text(
-                                text = "DEL",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        trailingIcon = if (!isPlaylist && !isFavourites) {
+                            {
+                                Text(
+                                    text = "DEL",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else null
                     )
                 } else {
                     DropdownMenuItem(

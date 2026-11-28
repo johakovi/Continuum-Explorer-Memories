@@ -182,6 +182,7 @@ object FileOperationsManager {
 
     // Playlist Selection State
     var songToAddToPlaylist = mutableStateOf<UniversalFile?>(null)
+    var songsToAddToPlaylist = mutableStateListOf<UniversalFile>()
     var playlistOptions = mutableStateListOf<UniversalFile>()
     private var playlistDeferred: CompletableDeferred<UniversalFile?>? = null
 
@@ -210,8 +211,10 @@ object FileOperationsManager {
         notifyListeners()
     }
 
-    fun requestPlaylistSelection(song: UniversalFile, playlists: List<UniversalFile>): CompletableDeferred<UniversalFile?> {
-        songToAddToPlaylist.value = song
+    fun requestPlaylistSelection(songs: List<UniversalFile>, playlists: List<UniversalFile>): CompletableDeferred<UniversalFile?> {
+        songToAddToPlaylist.value = songs.firstOrNull()
+        songsToAddToPlaylist.clear()
+        songsToAddToPlaylist.addAll(songs)
         playlistOptions.clear()
         playlistOptions.addAll(playlists)
         popupType.value = PopupType.ADD_TO_PLAYLIST
@@ -220,6 +223,10 @@ object FileOperationsManager {
         playlistDeferred = deferred
         notifyListeners()
         return deferred
+    }
+
+    fun requestPlaylistSelection(song: UniversalFile, playlists: List<UniversalFile>): CompletableDeferred<UniversalFile?> {
+        return requestPlaylistSelection(listOf(song), playlists)
     }
 
     fun confirmPlaylistSelection(playlist: UniversalFile?) {

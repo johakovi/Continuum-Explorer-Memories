@@ -40,7 +40,11 @@ object PlaylistManager {
     }
 
     fun addSongToPlaylist(playlistFile: File, songPath: String): Boolean {
-        if (!playlistFile.exists() || !playlistFile.isFile) return false
+        return addSongsToPlaylist(playlistFile, listOf(songPath))
+    }
+
+    fun addSongsToPlaylist(playlistFile: File, songPaths: List<String>): Boolean {
+        if (!playlistFile.exists() || !playlistFile.isFile || songPaths.isEmpty()) return false
         return try {
             val ext = playlistFile.extension.lowercase()
             if (ext == "wpl") {
@@ -48,14 +52,44 @@ object PlaylistManager {
                 if (!content.contains("<seq>")) {
                     content = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<?wpl version=\"1.0\"?>\n<smil>\n    <body>\n        <seq>\n        </seq>\n    </body>\n</smil>"
                 }
-                val mediaTag = "<media src=\"$songPath\"/>"
-                val newContent = content.replace("</seq>", "            $mediaTag\n        </seq>")
+                val mediaTags = songPaths.joinToString("\n") { "            <media src=\"$it\"/>" }
+                val newContent = content.replace("</seq>", "$mediaTags\n        </seq>")
                 playlistFile.writeText(newContent)
                 true
             } else {
                 val currentContent = playlistFile.readText()
                 val prefix = if (currentContent.isNotEmpty() && !currentContent.endsWith("\n")) "\n" else ""
-                playlistFile.appendText("$prefix$songPath\n")
+                val lines = songPaths.joinToString("\n")
+                playlistFile.appendText("$prefix$lines\n")
+                true
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    fun removeSongsFromPlaylist(playlistFile: File, songPaths: List<String>): Boolean {
+        if (!playlistFile.exists() || !playlistFile.isFile || songPaths.isEmpty()) return false
+        return try {
+            val ext = playlistFile.extension.lowercase()
+            if (ext == "wpl") {
+                var content = playlistFile.readText()
+                songPaths.forEach { path ->
+                    val escapedPath = Regex.escape(path)
+                    val regex = Regex("\\s*<media\\s+src=\"$escapedPath\"\\s*/?>\\s*", RegexOption.IGNORE_CASE)
+                    content = content.replace(regex, "\n")
+                }
+                playlistFile.writeText(content)
+                true
+            } else {
+                val lines = playlistFile.readLines()
+                val pathSet = songPaths.toSet()
+                val newLines = lines.filter { line ->
+                    val trimmed = line.trim()
+                    trimmed.isEmpty() || trimmed.startsWith("#") || !pathSet.contains(trimmed)
+                }
+                playlistFile.writeText(newLines.joinToString("\n") + if (newLines.isNotEmpty()) "\n" else "")
                 true
             }
         } catch (e: Exception) {

@@ -211,6 +211,34 @@ fun FileExplorerState.deleteSelection(forcePermanent: Boolean = false) {
     val selectedItems = selectionManager.selectedItems.toList()
     if (selectedItems.isEmpty()) return
 
+    val isPlaylist = currentPath != null && (currentPath!!.name.endsWith(".m3u", true) || currentPath!!.name.endsWith(".m3u8", true) || currentPath!!.name.endsWith(".wpl", true))
+    val isFavourites = getCurrentStorageKey() == "virtual://music/favourites"
+
+    if (isPlaylist) {
+        val playlistFile = currentPath!!
+        scope.launch(Dispatchers.IO) {
+            val paths = selectedItems.map { it.providerId }
+            com.troikoss.continuum_explorer.managers.PlaylistManager.removeSongsFromPlaylist(playlistFile, paths)
+            refresh()?.join()
+            withContext(Dispatchers.Main) { selectionManager.clear() }
+            GlobalEvents.triggerRefresh()
+        }
+        Toast.makeText(context, "Removed from playlist", Toast.LENGTH_SHORT).show()
+        return
+    }
+
+    if (isFavourites) {
+        scope.launch(Dispatchers.IO) {
+            val paths = selectedItems.map { it.providerId }
+            com.troikoss.continuum_explorer.managers.MusicMetadataManager.removeFromFavourites(context, paths)
+            refresh()?.join()
+            withContext(Dispatchers.Main) { selectionManager.clear() }
+            GlobalEvents.triggerRefresh()
+        }
+        Toast.makeText(context, "Removed from favourites", Toast.LENGTH_SHORT).show()
+        return
+    }
+
     val intent = Intent(context, PopUpActivity::class.java).apply {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
@@ -481,7 +509,8 @@ fun FileExplorerState.createNewPlaylist() {
     context.startActivity(intent)
 }
 
-fun FileExplorerState.addToPlaylist(item: UniversalFile) {
+fun FileExplorerState.addToPlaylist(items: List<UniversalFile>) {
+    if (items.isEmpty()) return
     scope.launch {
         val playlists = withContext(Dispatchers.IO) {
             com.troikoss.continuum_explorer.managers.PlaylistManager.getPlaylists(context)
@@ -491,34 +520,54 @@ fun FileExplorerState.addToPlaylist(item: UniversalFile) {
             return@launch
         }
 
+        val audioExts = setOf("mp3", "wav", "ogg", "m4a", "aac", "flac")
+        fun isAudio(f: UniversalFile): Boolean = f.mimeType?.startsWith("audio/") == true || audioExts.contains(f.name.substringAfterLast('.', "").lowercase())
+
+        val songsToAdd = withContext(Dispatchers.IO) {
+            val list = mutableListOf<UniversalFile>()
+            items.forEach { item ->
+                if (item.isDirectory) {
+                    if (item.providerId.startsWith("virtual://music/albums/")) {
+                        val albumName = item.name
+                        list.addAll(com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongsForAlbum(context, albumName))
+                    } else {
+                        val children = try { item.provider.listChildren(item.providerId) } catch (_: Exception) { emptyList() }
+                        list.addAll(children.filter { !it.isDirectory && isAudio(it) })
+                    }
+                } else if (isAudio(item)) {
+                    list.add(item)
+                }
+            }
+            list.distinctBy { it.providerId }
+        }
+
+        if (songsToAdd.isEmpty()) {
+            Toast.makeText(context, "No audio files found", Toast.LENGTH_SHORT).show()
+            return@launch
+        }
+
         val intent = Intent(context, PopUpActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(intent)
 
-        val selectedPlaylist = FileOperationsManager.requestPlaylistSelection(item, playlists).await()
+        val selectedPlaylist = FileOperationsManager.requestPlaylistSelection(songsToAdd, playlists).await()
         if (selectedPlaylist != null) {
             withContext(Dispatchers.IO) {
-                val songsToAdd = if (item.isDirectory) {
-                    if (item.providerId.startsWith("virtual://music/albums/")) {
-                        val albumName = item.name
-                        com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongsForAlbum(context, albumName)
-                    } else {
-                        item.provider.listChildren(item.providerId).filter { !it.isDirectory && it.mimeType?.startsWith("audio/") == true }
-                    }
-                } else {
-                    listOf(item)
-                }
-
                 val playlistFile = File(selectedPlaylist.providerId)
-                songsToAdd.forEach { song ->
-                    com.troikoss.continuum_explorer.managers.PlaylistManager.addSongToPlaylist(playlistFile, song.providerId)
-                }
+                com.troikoss.continuum_explorer.managers.PlaylistManager.addSongsToPlaylist(playlistFile, songsToAdd.map { it.providerId })
             }
-            Toast.makeText(context, context.getString(R.string.msg_added_to_playlist, selectedPlaylist.name), Toast.LENGTH_SHORT).show()
+            val msg = if (songsToAdd.size > 1) {
+                "${songsToAdd.size} ${context.getString(R.string.menu_music)} -> ${selectedPlaylist.name}"
+            } else {
+                context.getString(R.string.msg_added_to_playlist, selectedPlaylist.name)
+            }
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
         }
     }
 }
+
+fun FileExplorerState.addToPlaylist(item: UniversalFile) = addToPlaylist(listOf(item))
 
 fun FileExplorerState.showProperties(items: List<UniversalFile>? = null) {
     val targets = items ?: selectionManager.selectedItems.toList()

@@ -885,7 +885,7 @@ class FileExplorerState(
 
                 val filteredList = if (showHidden) universalList else universalList.filter { !it.name.startsWith(".") }
 
-                val skipSort = libraryItem == LibraryItem.Recent || (libraryItem == LibraryItem.Gallery && !appConfigs.isGalleryAlbumsEnabled) || (libraryItem == LibraryItem.Videos && !SettingsManager.isVideoFilterEnabled.value) || (libraryItem == LibraryItem.Music && !appConfigs.isMusicAlbumsEnabled)
+                val skipSort = libraryItem == LibraryItem.Recent || (libraryItem == LibraryItem.Gallery && !appConfigs.isGalleryAlbumsEnabled) || (libraryItem == LibraryItem.Videos && !SettingsManager.isVideoFilterEnabled.value)
                 Pair(if (skipSort) filteredList else sortFiles(filteredList, sortParams, meta), meta)
             }
 
@@ -965,9 +965,15 @@ class FileExplorerState(
                 FileColumnType.DATE -> f1.lastModified.compareTo(f2.lastModified)
                 FileColumnType.SIZE -> f1.length.compareTo(f2.length)
                 FileColumnType.TYPE -> {
-                    val type1 = getFileType(f1, context)
-                    val type2 = getFileType(f2, context)
-                    type1.compareTo(type2)
+                    val meta1 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f1.providerId)
+                    val meta2 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f2.providerId)
+                    if (meta1?.artist != null || meta2?.artist != null) {
+                        (meta1?.artist ?: "").lowercase().compareTo((meta2?.artist ?: "").lowercase())
+                    } else {
+                        val type1 = getFileType(f1, context)
+                        val type2 = getFileType(f2, context)
+                        type1.compareTo(type2)
+                    }
                 }
                 FileColumnType.DATE_DELETED -> {
                     val key1 = f1.fileRef?.parentFile?.name ?: f1.name

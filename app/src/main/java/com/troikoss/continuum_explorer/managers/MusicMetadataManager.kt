@@ -27,7 +27,9 @@ data class MusicSongMetadata(
     val trackNumber: Int?,
     val lastSync: Long,
     val providerKind: String? = null,
-    val connectionId: String? = null
+    val connectionId: String? = null,
+    val fileSize: Long = 0L,
+    val fileLastModified: Long = 0L
 )
 
 data class MusicAlbumMetadata(
@@ -135,6 +137,13 @@ object MusicMetadataManager {
         saveFavourites(context)
     }
 
+    fun removeFromFavourites(context: Context, paths: List<String>) {
+        paths.forEach { path ->
+            favouriteState.remove(path)
+        }
+        saveFavourites(context)
+    }
+
     private fun getProvider(context: Context, kind: String?, connectionId: String?): StorageProvider {
         if (kind == null || kind == ProviderKind.LOCAL.name) return LocalProvider
         if (kind == ProviderKind.SAF.name) return SafProvider
@@ -150,23 +159,30 @@ object MusicMetadataManager {
         return LocalProvider
     }
 
+    private fun songToUniversalFile(context: Context, song: MusicSongMetadata): UniversalFile {
+        val provider = getProvider(context, song.providerKind, song.connectionId)
+        val localFile = File(song.filePath)
+        val hasLocal = localFile.exists() && localFile.isFile
+        val lastMod = if (song.fileLastModified > 0) song.fileLastModified else if (hasLocal) localFile.lastModified() else song.lastSync
+        val size = if (song.fileSize > 0) song.fileSize else if (hasLocal) localFile.length() else 0L
+
+        return UniversalFile(
+            name = song.title,
+            isDirectory = false,
+            lastModified = lastMod,
+            length = size,
+            provider = provider,
+            providerId = song.filePath,
+            parentId = provider.parentId(song.filePath),
+            mimeType = "audio/*"
+        )
+    }
+
     fun getFavourites(context: Context): List<UniversalFile> {
         if (songs.isEmpty()) {
             loadMetadata(context)
         }
-        return songs.filter { favouriteState.containsKey(it.filePath) }.map { song ->
-            val provider = getProvider(context, song.providerKind, song.connectionId)
-            UniversalFile(
-                name = song.title,
-                isDirectory = false,
-                lastModified = song.lastSync,
-                length = 0L,
-                provider = provider,
-                providerId = song.filePath,
-                parentId = provider.parentId(song.filePath),
-                mimeType = "audio/*"
-            )
-        }
+        return songs.filter { favouriteState.containsKey(it.filePath) }.distinctBy { it.filePath }.map { songToUniversalFile(context, it) }
     }
 
     private fun loadMetadata(context: Context) {
@@ -194,7 +210,7 @@ object MusicMetadataManager {
                         )
                     )
                 }
-                albums = loadedAlbums
+                albums = loadedAlbums.distinctBy { Pair(it.albumName, it.folderPath) }
             } catch (e: Exception) {
                 e.printStackTrace()
                 albums = emptyList()
@@ -220,11 +236,13 @@ object MusicMetadataManager {
                             trackNumber = if (obj.isNull("trackNumber")) null else obj.getInt("trackNumber"),
                             lastSync = obj.getLong("lastSync"),
                             providerKind = obj.optString("providerKind", null),
-                            connectionId = obj.optString("connectionId", null)
+                            connectionId = obj.optString("connectionId", null),
+                            fileSize = obj.optLong("fileSize", 0L),
+                            fileLastModified = obj.optLong("fileLastModified", 0L)
                         )
                     )
                 }
-                songs = loadedSongs
+                songs = loadedSongs.distinctBy { it.filePath }
             } catch (e: Exception) {
                 e.printStackTrace()
                 songs = emptyList()
@@ -268,6 +286,8 @@ object MusicMetadataManager {
                     put("lastSync", song.lastSync)
                     put("providerKind", song.providerKind ?: JSONObject.NULL)
                     put("connectionId", song.connectionId ?: JSONObject.NULL)
+                    put("fileSize", song.fileSize)
+                    put("fileLastModified", song.fileLastModified)
                 }
                 songArray.put(obj)
             }
@@ -294,7 +314,7 @@ object MusicMetadataManager {
         if (albums.isEmpty()) {
             loadMetadata(context)
         }
-        return albums.map { album ->
+        return albums.distinctBy { Pair(it.albumName, it.folderPath) }.map { album ->
             val provider = getProvider(context, album.providerKind, album.connectionId)
             UniversalFile(
                 name = album.albumName,
@@ -313,19 +333,7 @@ object MusicMetadataManager {
         if (songs.isEmpty()) {
             loadMetadata(context)
         }
-        return songs.map { song ->
-            val provider = getProvider(context, song.providerKind, song.connectionId)
-            UniversalFile(
-                name = song.title,
-                isDirectory = false,
-                lastModified = song.lastSync,
-                length = 0L,
-                provider = provider,
-                providerId = song.filePath,
-                parentId = provider.parentId(song.filePath),
-                mimeType = "audio/*"
-            )
-        }
+        return songs.distinctBy { it.filePath }.map { songToUniversalFile(context, it) }
     }
 
     suspend fun sync(context: Context, musicFolders: Set<String>) {
@@ -384,8 +392,8 @@ object MusicMetadataManager {
         }
 
         metadataMutex.withLock {
-            albums = newAlbums
-            songs = newSongs
+            albums = newAlbums.distinctBy { Pair(it.albumName, it.folderPath) }
+            songs = newSongs.distinctBy { it.filePath }
             saveMetadata(context)
         }
         try {
@@ -455,7 +463,8 @@ object MusicMetadataManager {
                     songList.add(MusicSongMetadata(
                         title = title, artist = artist, album = album, filePath = file.providerId,
                         duration = duration, trackNumber = trackNumber, lastSync = System.currentTimeMillis(),
-                        providerKind = kindName, connectionId = connectionId
+                        providerKind = kindName, connectionId = connectionId,
+                        fileSize = file.length, fileLastModified = file.lastModified
                     ))
                     albumsInFolder.getOrPut(album) { mutableListOf() }.add(file.providerId)
                 } catch (e: Exception) {
@@ -463,7 +472,8 @@ object MusicMetadataManager {
                     songList.add(MusicSongMetadata(
                         title = file.name, artist = null, album = albumTag, filePath = file.providerId,
                         duration = 0, trackNumber = null, lastSync = System.currentTimeMillis(),
-                        providerKind = kindName, connectionId = connectionId
+                        providerKind = kindName, connectionId = connectionId,
+                        fileSize = file.length, fileLastModified = file.lastModified
                     ))
                     albumsInFolder.getOrPut(albumTag) { mutableListOf() }.add(file.providerId)
                 }
@@ -511,10 +521,14 @@ object MusicMetadataManager {
         val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: 0L
         val trackNumber = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER)?.toIntOrNull()
 
+        val f = File(filePath)
+        val fSize = if (f.exists()) f.length() else 0L
+        val fMod = if (f.exists()) f.lastModified() else System.currentTimeMillis()
+
         songList.add(MusicSongMetadata(
             title = title, artist = artist, album = album, filePath = filePath,
             duration = duration, trackNumber = trackNumber, lastSync = System.currentTimeMillis(),
-            providerKind = kind, connectionId = connId
+            providerKind = kind, connectionId = connId, fileSize = fSize, fileLastModified = fMod
         ))
         albumsInFolder.getOrPut(album) { mutableListOf() }.add(File(filePath))
     }
@@ -523,10 +537,14 @@ object MusicMetadataManager {
         fileName: String, filePath: String, kind: String, connId: String?,
         songList: MutableList<MusicSongMetadata>, albumsInFolder: MutableMap<String, MutableList<File>>, defaultAlbum: String
     ) {
+        val f = File(filePath)
+        val fSize = if (f.exists()) f.length() else 0L
+        val fMod = if (f.exists()) f.lastModified() else System.currentTimeMillis()
+
         songList.add(MusicSongMetadata(
             title = fileName, artist = null, album = defaultAlbum, filePath = filePath,
             duration = 0, trackNumber = null, lastSync = System.currentTimeMillis(),
-            providerKind = kind, connectionId = connId
+            providerKind = kind, connectionId = connId, fileSize = fSize, fileLastModified = fMod
         ))
         albumsInFolder.getOrPut(defaultAlbum) { mutableListOf() }.add(File(filePath))
     }
@@ -587,14 +605,7 @@ object MusicMetadataManager {
         if (songs.isEmpty()) {
             loadMetadata(context)
         }
-        return songs.filter { it.album?.equals(albumName, ignoreCase = true) == true }.map { song ->
-            val provider = getProvider(context, song.providerKind, song.connectionId)
-            UniversalFile(
-                name = song.title, isDirectory = false, lastModified = song.lastSync,
-                length = 0L, provider = provider, providerId = song.filePath,
-                parentId = provider.parentId(song.filePath), mimeType = "audio/*"
-            )
-        }
+        return songs.filter { it.album?.equals(albumName, ignoreCase = true) == true }.distinctBy { it.filePath }.map { songToUniversalFile(context, it) }
     }
 
     suspend fun extractAndCacheMetadata(context: Context, file: UniversalFile): MusicSongMetadata? {
@@ -609,10 +620,15 @@ object MusicMetadataManager {
             val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: 0L
             val trackNumber = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER)?.toIntOrNull()
 
+            val localFile = file.fileRef ?: File(file.providerId)
+            val fSize = if (file.length > 0) file.length else if (localFile.exists()) localFile.length() else 0L
+            val fMod = if (file.lastModified > 0) file.lastModified else if (localFile.exists()) localFile.lastModified() else System.currentTimeMillis()
+
             val song = MusicSongMetadata(
                 title = title, artist = artist, album = album, filePath = file.providerId,
                 duration = duration, trackNumber = trackNumber, lastSync = System.currentTimeMillis(),
-                providerKind = file.provider.kind.name, connectionId = file.provider.connectionId
+                providerKind = file.provider.kind.name, connectionId = file.provider.connectionId,
+                fileSize = fSize, fileLastModified = fMod
             )
 
             metadataMutex.withLock {

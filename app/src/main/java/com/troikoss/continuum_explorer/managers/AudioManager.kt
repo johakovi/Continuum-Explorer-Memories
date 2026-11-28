@@ -93,7 +93,7 @@ object AudioManager {
     }
 
     @OptIn(UnstableApi::class)
-    fun play(context: Context, file: UniversalFile, siblings: List<UniversalFile> = emptyList()) {
+    fun play(context: Context, file: UniversalFile, siblings: List<UniversalFile> = emptyList(), initialIndex: Int = -1) {
         init(context)
         isMinimized = false
 
@@ -105,10 +105,13 @@ object AudioManager {
         }
         
         // Find the index of the clicked file. 
-        // We match by name AND parentId/path to be as specific as possible.
-        var index = playlist.indexOfFirst { 
-            it.providerId == file.providerId || 
-            (it.name == file.name && it.parentId == file.parentId) 
+        var index = if (initialIndex in 0 until playlist.size) {
+            initialIndex
+        } else {
+            playlist.indexOfFirst { 
+                it.providerId == file.providerId || 
+                (it.name == file.name && it.parentId == file.parentId) 
+            }
         }
         
         if (index == -1) index = 0

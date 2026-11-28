@@ -205,7 +205,8 @@ fun openRemoteFile(context: Context, scope: CoroutineScope, file: UniversalFile,
             }
 
             if (isAudio) {
-                AudioManager.play(context, file, siblings)
+                val initialIndex = siblings.indexOfFirst { it === file || (it.providerId == file.providerId && it.absolutePath == file.absolutePath) }
+                AudioManager.play(context, file, siblings, initialIndex = initialIndex)
                 return@launch
             }
 
@@ -330,7 +331,8 @@ fun openRestrictedFile(context: Context, scope: CoroutineScope, file: UniversalF
                 val extension = tempFile.name.substringAfterLast('.', "").lowercase()
                 val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: tempFile.mimeType
                 if (mime?.startsWith("audio/") == true || setOf("mp3", "wav", "ogg", "m4a", "aac", "flac").contains(extension)) {
-                    AudioManager.play(context, tempFile, siblings)
+                    val initialIndex = siblings.indexOfFirst { it === file || (it.providerId == file.providerId && it.absolutePath == file.absolutePath) }
+                    AudioManager.play(context, tempFile, siblings, initialIndex = initialIndex)
                 } else {
                     openFile(context, tempFile, originalFile = file, siblings = siblings)
                 }
@@ -406,7 +408,8 @@ fun openFile(context: Context, file: UniversalFile, originalFile: UniversalFile?
     // Use internal Audio Player
     val audioExtensions = setOf("mp3", "wav", "ogg", "m4a", "aac", "flac")
     if (audioExtensions.contains(extension) || mimeType.startsWith("audio/")) {
-        AudioManager.play(context, file, siblings)
+        val initialIndex = siblings.indexOfFirst { it === file || (it.providerId == file.providerId && it.absolutePath == file.absolutePath) }
+        AudioManager.play(context, file, siblings, initialIndex = initialIndex)
         return
     }
 

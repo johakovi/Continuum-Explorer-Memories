@@ -403,7 +403,7 @@ fun AudioPlayerBar(appState: FileExplorerState, modifier: Modifier = Modifier) {
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(30.dp))
                                                 .clickable {
-                                                    AudioManager. play(context, file, playlist)
+                                                    AudioManager.play(context, file, playlist, initialIndex = index)
                                                 },
                                             colors = ListItemDefaults.colors(
                                                 containerColor = if (isCurrent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f) else Color.Transparent
