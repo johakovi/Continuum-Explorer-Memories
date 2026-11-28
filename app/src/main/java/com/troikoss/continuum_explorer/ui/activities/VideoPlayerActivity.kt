@@ -43,7 +43,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.troikoss.continuum_explorer.ui.components.LocalHazeState
+import com.troikoss.continuum_explorer.ui.components.hazeBackground
 import com.troikoss.continuum_explorer.ui.components.hazeBlur
+import dev.chrisbanes.haze.HazeState
+import androidx.compose.runtime.CompositionLocalProvider
+import android.view.LayoutInflater
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -213,6 +219,9 @@ fun VideoPlayerScreen(
     val focusRequester = remember { FocusRequester() }
 
     val exoPlayer = remember { ExoPlayer.Builder(context).build() }
+    val hazeState = remember { HazeState() }
+
+    CompositionLocalProvider(LocalHazeState provides hazeState) {
 
     // ── Playback state ──────────────────────────────────────────────────────
     var isPlaying by remember { mutableStateOf(value = false) }
@@ -557,6 +566,7 @@ fun VideoPlayerScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black)
+                .hazeBackground(hazeState)
                 .padding(innerPadding)
                 .focusRequester(focusRequester)
                 .focusable()
@@ -595,10 +605,9 @@ fun VideoPlayerScreen(
                     }
             ) {
                 AndroidView(
-                    factory = { ctx ->
-                        PlayerView(ctx).also { pv ->
+                    factory = @SuppressLint("InflateParams") { ctx ->
+                        (LayoutInflater.from(ctx).inflate(R.layout.player_view_texture, null, false) as PlayerView).also { pv ->
                             pv.player        = exoPlayer
-                            pv.useController = false
                             pv.resizeMode    = resizeMode.value
                             playerViewRef    = pv
                         }
@@ -958,10 +967,11 @@ fun VideoPlayerScreen(
                                         // Speed
                                         DropdownMenuItem(
                                             leadingIcon  = { Icon(Icons.Default.FastForward, null) },
-                                            text = { Text(stringResource(R.string.menu_speed)) },
+                                            text = { Text(stringResource(R.string.menu_speed), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                             trailingIcon = {
-                                                Row {
-                                                    Text("${playbackSpeed}×", color = Color.Gray)
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text("${playbackSpeed}×", color = Color.Gray, maxLines = 1)
+                                                    Spacer(Modifier.width(4.dp))
                                                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                                                 }
                                             },
@@ -971,15 +981,19 @@ fun VideoPlayerScreen(
                                         // Audio track
                                         DropdownMenuItem(
                                             leadingIcon  = { Icon(Icons.Default.Audiotrack, null) },
-                                            text = { Text(stringResource(R.string.menu_audio_track)) },
+                                            text = { Text(stringResource(R.string.menu_audio_track), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                             trailingIcon = {
-                                                Row {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
                                                     if (audioTracks.isNotEmpty()) {
                                                         Text(
                                                             audioTracks.firstOrNull { it.isSelected }?.label
                                                                 ?: audioTracks.first().label,
-                                                            color = Color.Gray
+                                                            color = Color.Gray,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis,
+                                                            modifier = Modifier.widthIn(max = 140.dp)
                                                         )
+                                                        Spacer(Modifier.width(4.dp))
                                                     }
                                                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                                                 }
@@ -991,11 +1005,18 @@ fun VideoPlayerScreen(
                                         // Subtitles
                                         DropdownMenuItem(
                                             leadingIcon  = { Icon(Icons.Default.Subtitles, null) },
-                                            text = { Text(stringResource(R.string.menu_subtitles)) },
+                                            text = { Text(stringResource(R.string.menu_subtitles), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                             trailingIcon = {
-                                                Row {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
                                                     val sel = subtitleTracks.firstOrNull { it.isSelected }
-                                                    Text(sel?.label ?: stringResource(R.string.off), color = Color.Gray)
+                                                    Text(
+                                                        sel?.label ?: stringResource(R.string.off),
+                                                        color = Color.Gray,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.widthIn(max = 140.dp)
+                                                    )
+                                                    Spacer(Modifier.width(4.dp))
                                                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                                                 }
                                             },
@@ -1006,10 +1027,17 @@ fun VideoPlayerScreen(
                                         // Aspect ratio
                                         DropdownMenuItem(
                                             leadingIcon  = { Icon(Icons.Default.AspectRatio, null) },
-                                            text = { Text(stringResource(R.string.menu_aspect_ratio)) },
+                                            text = { Text(stringResource(R.string.menu_aspect_ratio), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                             trailingIcon = {
-                                                Row {
-                                                    Text(stringResource(resizeMode.labelRes), color = Color.Gray)
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text(
+                                                        stringResource(resizeMode.labelRes),
+                                                        color = Color.Gray,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.widthIn(max = 140.dp)
+                                                    )
+                                                    Spacer(Modifier.width(4.dp))
                                                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                                                 }
                                             },
@@ -1022,7 +1050,7 @@ fun VideoPlayerScreen(
                                         DropdownMenuItem(
                                             leadingIcon  = { Icon(Icons.Default.Repeat, null,
                                                 tint = if (loopEnabled) MaterialTheme.colorScheme.primary else Color.Gray) },
-                                            text = { Text(if (loopEnabled) stringResource(R.string.media_loop_on) else stringResource(R.string.media_loop_off)) },
+                                            text = { Text(if (loopEnabled) stringResource(R.string.media_loop_on) else stringResource(R.string.media_loop_off), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                             trailingIcon = {
                                                 if (loopEnabled) Icon(Icons.Default.Check, null)
                                             },
@@ -1273,6 +1301,7 @@ fun VideoPlayerScreen(
                 }
             }
         }
+    }
     }
 }
 
