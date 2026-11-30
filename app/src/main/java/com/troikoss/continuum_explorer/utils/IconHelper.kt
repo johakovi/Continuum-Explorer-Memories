@@ -1003,7 +1003,7 @@ object IconHelper {
 
     @Composable
     private fun ThumbnailImage(isReady: Boolean, thumbFile: File, fallbackPainter: Painter, modifier: Modifier, iconSize: Dp, tint: Color) {
-        if (isReady) {
+        if (isReady && thumbFile.exists()) {
             SubcomposeAsyncImage(
                 model = thumbFile,
                 contentDescription = null,
@@ -1102,8 +1102,9 @@ object IconHelper {
 
     // --- Rendering Logic ---
     private suspend fun renderPdfThumbnail(context: Context, file: UniversalFile, thumbFile: File) {
+        var cachedFileToDelete: File? = null
+        var success = false
         try {
-            var cachedFileToDelete: File? = null
             val pfd = when {
                 file.documentFileRef != null ->
                     context.contentResolver.openFileDescriptor(file.documentFileRef!!.uri, "r")
@@ -1117,20 +1118,31 @@ object IconHelper {
             }
             pfd?.use { descriptor ->
                 PdfRenderer(descriptor).use { renderer ->
-                    renderer.openPage(0).use { page ->
-                        val bmp = createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888)
-                        try {
-                            page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                            saveBitmapToCache(bmp, thumbFile)
-                        } finally {
-                            bmp.recycle()
+                    if (renderer.pageCount > 0) {
+                        renderer.openPage(0).use { page ->
+                            val scale = 0.1f
+                            val targetWidth = (page.width * scale).toInt().coerceIn(1, 512)
+                            val targetHeight = (page.height * scale).toInt().coerceIn(1, 512)
+                            val bmp = createBitmap(targetWidth, targetHeight, Bitmap.Config.ARGB_8888)
+                            try {
+                                page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                saveBitmapToCache(bmp, thumbFile)
+                                success = true
+                            } finally {
+                                bmp.recycle()
+                            }
                         }
                     }
                 }
             }
-            // Delete the full cached file after thumbnail is generated
+        } catch (t: Throwable) {
+            t.printStackTrace()
+        } finally {
+            if (!success && thumbFile.exists()) {
+                thumbFile.delete()
+            }
             cachedFileToDelete?.delete()
-        } catch (e: Exception) { e.printStackTrace() }
+        }
     }
 
     private suspend fun renderApkThumbnail(context: Context, file: UniversalFile, thumbFile: File) {
