@@ -15,8 +15,11 @@ import android.print.PrintAttributes
 import android.print.PrintDocumentAdapter
 import android.print.PrintDocumentInfo
 import android.print.PrintManager
+import android.util.AttributeSet
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
+import android.widget.FrameLayout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -72,8 +75,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.pointer.isCtrlPressed
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -86,7 +87,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
-import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.FragmentManager
 import androidx.pdf.ExperimentalPdfApi
 import androidx.pdf.view.PdfView
@@ -124,15 +124,36 @@ class CustomPdfViewerFragment : PdfViewerFragment() {
         onScrollStateChanged?.invoke(canUp, canDown)
     }
 
-    fun zoomIn() {
-        internalPdfView?.let { v ->
-            v.zoom = (v.zoom + 0.25f).coerceIn(v.minZoom, v.maxZoom)
-        }
+    fun zoomIn(pivotX: Float? = null, pivotY: Float? = null) {
+        zoomTo(deltaZoom = 0.25f, pivotX = pivotX, pivotY = pivotY)
     }
 
-    fun zoomOut() {
+    fun zoomOut(pivotX: Float? = null, pivotY: Float? = null) {
+        zoomTo(deltaZoom = -0.25f, pivotX = pivotX, pivotY = pivotY)
+    }
+
+    private fun zoomTo(deltaZoom: Float, pivotX: Float? = null, pivotY: Float? = null) {
         internalPdfView?.let { v ->
-            v.zoom = (v.zoom - 0.25f).coerceIn(v.minZoom, v.maxZoom)
+            val oldZoom = v.zoom
+            val newZoom = (oldZoom + deltaZoom).coerceIn(v.minZoom, v.maxZoom)
+            if (oldZoom == newZoom || oldZoom <= 0f) return@let
+
+            val fx = pivotX ?: (v.width / 2f)
+            val fy = pivotY ?: (v.height / 2f)
+
+            val scaleRatio = newZoom / oldZoom
+            val curScrollX = v.scrollX
+            val curScrollY = v.scrollY
+
+            v.zoom = newZoom
+
+            val targetScrollX = ((curScrollX + fx) * scaleRatio - fx).toInt()
+            val targetScrollY = ((curScrollY + fy) * scaleRatio - fy).toInt()
+
+            val dx = targetScrollX - curScrollX
+            val dy = targetScrollY - curScrollY
+
+            v.scrollBy(dx, dy)
         }
     }
 
@@ -160,6 +181,53 @@ class CustomPdfViewerFragment : PdfViewerFragment() {
         internalPdfView?.let { v ->
             v.scrollBy(0, -v.height / 2)
         }
+    }
+
+    fun scrollHorizontal(amount: Int) {
+        internalPdfView?.scrollBy(amount, 0)
+    }
+}
+
+class CustomPdfContainerView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0
+) : FrameLayout(context, attrs, defStyleAttr) {
+
+    var onZoomIn: ((x: Float?, y: Float?) -> Unit)? = null
+    var onZoomOut: ((x: Float?, y: Float?) -> Unit)? = null
+    var onScrollHorizontal: ((amount: Int) -> Unit)? = null
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (event.action == MotionEvent.ACTION_SCROLL) {
+            val isCtrl = (event.metaState and KeyEvent.META_CTRL_ON) != 0
+            val isShift = (event.metaState and KeyEvent.META_SHIFT_ON) != 0
+
+            if (isCtrl) {
+                val vscroll = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+                if (vscroll > 0f) {
+                    onZoomIn?.invoke(event.x, event.y)
+                } else if (vscroll < 0f) {
+                    onZoomOut?.invoke(event.x, event.y)
+                }
+                return true
+            } else if (isShift) {
+                val vscroll = event.getAxisValue(MotionEvent.AXIS_VSCROLL)
+                val hscroll = event.getAxisValue(MotionEvent.AXIS_HSCROLL)
+                val deltaX = if (hscroll != 0f) {
+                    (hscroll * 60).toInt()
+                } else if (vscroll != 0f) {
+                    (-vscroll * 60).toInt()
+                } else {
+                    0
+                }
+                if (deltaX != 0) {
+                    onScrollHorizontal?.invoke(deltaX)
+                }
+                return true
+            }
+        }
+        return super.dispatchGenericMotionEvent(event)
     }
 }
 
@@ -325,6 +393,14 @@ fun PdfViewerScreen(
                                 pdfViewerFragment?.pageUp()
                                 true
                             }
+                            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                                pdfViewerFragment?.scrollHorizontal(-150)
+                                true
+                            }
+                            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                                pdfViewerFragment?.scrollHorizontal(150)
+                                true
+                            }
                             else -> false
                         }
                     }
@@ -332,34 +408,14 @@ fun PdfViewerScreen(
                     false
                 }
             }
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val scrollDelta = event.changes.firstOrNull()?.scrollDelta
-                        if (scrollDelta != null) {
-                            if (event.keyboardModifiers.isCtrlPressed) {
-                                if (scrollDelta.y < 0) {
-                                    pdfViewerFragment?.zoomIn()
-                                } else if (scrollDelta.y > 0) {
-                                    pdfViewerFragment?.zoomOut()
-                                }
-                                event.changes.forEach { it.consume() }
-                            } else {
-                                // Normal mouse wheel / touchpad scroll
-                                val delta = (scrollDelta.y * 35).toInt()
-                                pdfViewerFragment?.scrollDown(delta)
-                                event.changes.forEach { it.consume() }
-                            }
-                        }
-                    }
-                }
-            }
     ) {
         AndroidView(
             factory = { ctx ->
-                FragmentContainerView(ctx).apply {
+                CustomPdfContainerView(ctx).apply {
                     id = View.generateViewId()
+                    onZoomIn = { x, y -> pdfViewerFragment?.zoomIn(x, y) }
+                    onZoomOut = { x, y -> pdfViewerFragment?.zoomOut(x, y) }
+                    onScrollHorizontal = { amount -> pdfViewerFragment?.scrollHorizontal(amount) }
                     val fragmentActivity = ctx as? FragmentActivity
                     val fragmentManager = fragmentActivity?.supportFragmentManager
                     if (fragmentManager != null) {
