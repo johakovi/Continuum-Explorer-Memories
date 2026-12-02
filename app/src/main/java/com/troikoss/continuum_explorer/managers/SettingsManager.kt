@@ -121,6 +121,7 @@ object SettingsManager {
     private const val KEY_SUBTITLE_STYLE = "subtitle_style"
     private const val KEY_SUBTITLE_FONT_SIZE = "subtitle_font_size"
     private const val PREFS_FOLDER_COLORS = "folder_colors"
+    private const val PREFS_FOLDER_ICONS = "folder_icons"
     private const val KEY_DEFAULT_FOLDER_COLOR = "default_folder_color"
 
     private const val KEY_NAV_FAVORITES_EXPANDED = "nav_favorites_expanded"
@@ -263,6 +264,9 @@ object SettingsManager {
 
     private val _folderColors = mutableStateMapOf<String, Long>()
     val folderColors: Map<String, Long> = _folderColors
+
+    private val _folderIcons = mutableStateMapOf<String, String>()
+    val folderIcons: Map<String, String> = _folderIcons
 
     private val _defaultFolderColor = mutableLongStateOf(0xFF2196F3)
     val defaultFolderColor: State<Long> = _defaultFolderColor
@@ -487,6 +491,12 @@ object SettingsManager {
         colorPrefs.all.forEach { (key, value) ->
             if (value is Long) _folderColors[key] = value
             else if (value is Int) _folderColors[key] = value.toLong()
+        }
+
+        val iconPrefs = context.getSharedPreferences(PREFS_FOLDER_ICONS, Context.MODE_PRIVATE)
+        _folderIcons.clear()
+        iconPrefs.all.forEach { (key, value) ->
+            if (value is String) _folderIcons[key] = value
         }
 
         _defaultFolderColor.longValue = prefs.getLong(KEY_DEFAULT_FOLDER_COLOR, 0xFF2196F3)
@@ -945,6 +955,22 @@ object SettingsManager {
 
     fun getFolderColor(providerId: String): Long? {
         return _folderColors[providerId]
+    }
+
+    fun setFolderIcon(context: Context, providerId: String, iconKey: String?) {
+        val prefs = context.getSharedPreferences(PREFS_FOLDER_ICONS, Context.MODE_PRIVATE)
+        if (iconKey == null) {
+            _folderIcons.remove(providerId)
+            prefs.edit().remove(providerId).apply()
+        } else {
+            _folderIcons[providerId] = iconKey
+            prefs.edit().putString(providerId, iconKey).apply()
+        }
+        GlobalEvents.triggerConfigUpdate()
+    }
+
+    fun getFolderIcon(providerId: String): String? {
+        return _folderIcons[providerId]
     }
 
     fun setDefaultFolderColor(context: Context, color: Long) {

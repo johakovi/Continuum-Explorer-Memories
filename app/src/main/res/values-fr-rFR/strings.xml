@@ -334,8 +334,9 @@
     <string name="menu_rotate">Faire pivoter</string>
     <string name="menu_undo">Annuler</string>
     <string name="menu_redo">Rétablir</string>
-    <string name="menu_folder_color">Couleur du dossier</string>
+    <string name="menu_customize_folder">Personnaliser le dossier</string>
     <string name="menu_select_folder_color">Sélectionner la couleur du dossier</string>
+    <string name="menu_select_folder_icon">Sélectionner l\'icône du dossier</string>
 
     <!-- Navigation -->
     <string name="nav_library_items">Éléments de la bibliothèque</string>

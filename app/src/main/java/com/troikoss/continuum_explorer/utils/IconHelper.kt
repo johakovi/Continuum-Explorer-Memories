@@ -191,6 +191,9 @@ object IconHelper {
         val customColor = SettingsManager.getFolderColor(providerId.ifEmpty { path })
         val finalTint = customColor?.let { Color(it) } ?: tint
 
+        val customIconKey = SettingsManager.getFolderIcon(providerId.ifEmpty { path })
+        val customMaterialIcon = customIconKey?.let { com.troikoss.continuum_explorer.ui.theme.ThemeFolderIcons.getIcon(it) }
+
         val effectiveIconTheme = if (isCustomPack) {
             val theme = SettingsManager.getEffectiveIconTheme(category)
             if (theme == IconTheme.COLOURFULDUO) IconTheme.COLOURFULDUO else IconTheme.COLOURFUL
@@ -198,8 +201,9 @@ object IconHelper {
 
         if (effectiveIconTheme == IconTheme.MATERIAL) {
             val isFavFolder = isFavorite || name.equals("Favourites", ignoreCase = true) || providerId.contains("favourites", ignoreCase = true)
+            val iconVector = customMaterialIcon ?: (if (isFavFolder) Icons.Default.Star else Icons.Default.Folder)
             Icon(
-                imageVector = if (isFavFolder) Icons.Default.Star else Icons.Default.Folder,
+                imageVector = iconVector,
                 contentDescription = null,
                 modifier = modifier.size(iconSize),
                 tint = finalTint
@@ -254,7 +258,14 @@ object IconHelper {
                 )
             }
 
-            if (overlayRes != null && rootCustomIcon == null) {
+            if (customMaterialIcon != null && rootCustomIcon == null) {
+                Icon(
+                    imageVector = customMaterialIcon,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(0.40f).offset(y = iconSize * 0.1f),
+                    tint = Color.White
+                )
+            } else if (overlayRes != null && rootCustomIcon == null) {
                 val finalOverlayRes = if (isDuo) {
                     when (overlayRes) {
                         R.drawable.ic_nav_gallery -> R.drawable.ic_nav_gallery_duo
@@ -428,9 +439,12 @@ object IconHelper {
                 bmp
             } else null
 
+            val customIconKey = SettingsManager.getFolderIcon(file.providerId)
+            val customMaterialIcon = customIconKey?.let { com.troikoss.continuum_explorer.ui.theme.ThemeFolderIcons.getIcon(it) }
+
             if (effectiveIconTheme == IconTheme.MATERIAL) {
                 Icon(
-                    imageVector = getIconForItem(file),
+                    imageVector = customMaterialIcon ?: getIconForItem(file),
                     contentDescription = null,
                     modifier = modifier.size(iconSize),
                     tint = finalTint
@@ -492,7 +506,14 @@ object IconHelper {
                     }
                 }
 
-                if (overlayRes != null && overlayRes != R.drawable.ic_nav_music && !isShowingAppIcon && rootCustomIcon == null) {
+                if (customMaterialIcon != null && !isShowingAppIcon && rootCustomIcon == null) {
+                    Icon(
+                        imageVector = customMaterialIcon,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(0.40f).offset(y = iconSize * 0.1f),
+                        tint = Color.White
+                    )
+                } else if (overlayRes != null && overlayRes != R.drawable.ic_nav_music && !isShowingAppIcon && rootCustomIcon == null) {
                     val finalOverlayRes = if (isDuo) {
                         when (overlayRes) {
                             R.drawable.ic_nav_gallery -> R.drawable.ic_nav_gallery_duo
@@ -607,6 +628,10 @@ object IconHelper {
      */
     fun getIconForItem(file: UniversalFile): ImageVector {
         if (file.isDirectory) {
+            val customIconKey = SettingsManager.getFolderIcon(file.providerId)
+            val customIconVector = customIconKey?.let { com.troikoss.continuum_explorer.ui.theme.ThemeFolderIcons.getIcon(it) }
+            if (customIconVector != null) return customIconVector
+
             val isFav = file.name.equals("Favourites", ignoreCase = true) || file.providerId.contains("favourites", ignoreCase = true)
             return when {
                 file.providerId == "virtual://recent" -> Icons.Default.History

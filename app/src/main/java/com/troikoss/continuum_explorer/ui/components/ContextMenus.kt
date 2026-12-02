@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.material.icons.filled.Wallpaper
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -359,10 +360,21 @@ fun ItemContextMenu(
                 }
 
                 if (onlyOneSelected && selectedItems.first().isDirectory) {
+                    val folderItem = selectedItems.first()
+                    val folderColor = SettingsManager.getFolderColor(folderItem.providerId)?.let { Color(it) } ?: LocalExtendedColors.current.folderIcon
+                    val customIconKey = SettingsManager.getFolderIcon(folderItem.providerId)
+                    val customIcon = customIconKey?.let { com.troikoss.continuum_explorer.ui.theme.ThemeFolderIcons.getIcon(it) }
+
                     DropdownMenuItem(
-                        text = { Text(stringResource(R.string.menu_folder_color)) },
+                        text = { Text(stringResource(R.string.menu_customize_folder)) },
                         onClick = { currentScreen = "COLORS" },
-                        leadingIcon = { Icon(Icons.Default.Folder, null, tint = SettingsManager.getFolderColor(selectedItems.first().providerId)?.let { androidx.compose.ui.graphics.Color(it) } ?: LocalExtendedColors.current.folderIcon) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = customIcon ?: Icons.Default.Folder,
+                                contentDescription = null,
+                                tint = folderColor
+                            )
+                        },
                         trailingIcon = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
                     )
                     HorizontalDivider()
@@ -622,24 +634,47 @@ fun ItemContextMenu(
 
                 DropdownMenuItem(
                     text = {
-                        Column {
-                            Text(stringResource(R.string.menu_select_folder_color), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 8.dp))
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                        ) {
+                            Text(
+                                stringResource(R.string.menu_select_folder_color),
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(bottom = 8.dp)
+                            )
                             FlowRow(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
+                                val selectedColor = SettingsManager.getFolderColor(item.providerId)
                                 ThemeFolderColors.defaultOptions.forEach { colorLong ->
-                                    val color = androidx.compose.ui.graphics.Color(colorLong)
+                                    val color = Color(colorLong)
+                                    val isSelected = selectedColor == colorLong
                                     Box(
                                         modifier = Modifier
                                             .size(32.dp)
                                             .background(color, CircleShape)
+                                            .then(
+                                                if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                                                else Modifier
+                                            )
                                             .clickable {
-                                                SettingsManager.setFolderColor(context, item.providerId, colorLong)
-                                                onDismiss()
-                                            }
-                                    )
+                                                SettingsManager.setFolderColor(context, item.providerId, if (isSelected) null else colorLong)
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (isSelected) {
+                                            Icon(
+                                                imageVector = Icons.Default.Check,
+                                                contentDescription = null,
+                                                tint = Color.White,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    }
                                 }
                                 // Reset option
                                 Box(
@@ -648,11 +683,63 @@ fun ItemContextMenu(
                                         .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
                                         .clickable {
                                             SettingsManager.setFolderColor(context, item.providerId, null)
-                                            onDismiss()
                                         },
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Default.Refresh, null, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Refresh, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+                            Text(
+                                stringResource(R.string.menu_select_folder_icon),
+                                style = MaterialTheme.typography.labelLarge,
+                                modifier = Modifier.padding(bottom = 8.dp)
+                            )
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                val selectedIconKey = SettingsManager.getFolderIcon(item.providerId)
+                                com.troikoss.continuum_explorer.ui.theme.ThemeFolderIcons.options.forEach { option ->
+                                    val isSelected = selectedIconKey == option.key
+                                    Box(
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .background(
+                                                if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                                CircleShape
+                                            )
+                                            .then(
+                                                if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                                                else Modifier
+                                            )
+                                            .clickable {
+                                                SettingsManager.setFolderIcon(context, item.providerId, if (isSelected) null else option.key)
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = option.icon,
+                                            contentDescription = option.key,
+                                            tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                                // Reset option
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
+                                        .clickable {
+                                            SettingsManager.setFolderIcon(context, item.providerId, null)
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Default.Refresh, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }

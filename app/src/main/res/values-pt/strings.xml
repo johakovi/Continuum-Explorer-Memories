@@ -336,8 +336,9 @@
     <string name="menu_rotate">Rodar</string>
     <string name="menu_undo">Desfazer</string>
     <string name="menu_redo">Refazer</string>
-    <string name="menu_folder_color">Cor da pasta</string>
+    <string name="menu_customize_folder">Personalizar pasta</string>
     <string name="menu_select_folder_color">Selecionar cor da pasta</string>
+    <string name="menu_select_folder_icon">Selecionar ícone da pasta</string>
     <string name="menu_move">Mover</string>
 
     <!-- Navigation -->

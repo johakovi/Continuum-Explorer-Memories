@@ -334,8 +334,9 @@
     <string name="menu_rotate">Girar</string>
     <string name="menu_undo">Deshacer</string>
     <string name="menu_redo">Rehacer</string>
-    <string name="menu_folder_color">Color de la carpeta</string>
+    <string name="menu_customize_folder">Personalizar carpeta</string>
     <string name="menu_select_folder_color">Seleccionar color de la carpeta</string>
+    <string name="menu_select_folder_icon">Seleccionar icono de carpeta</string>
 
     <!-- Navigation -->
     <string name="nav_library_items">Elementos de biblioteca</string>

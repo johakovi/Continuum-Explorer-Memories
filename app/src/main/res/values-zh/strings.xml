@@ -333,8 +333,9 @@
     <string name="menu_rotate">旋转</string>
     <string name="menu_undo">撤销</string>
     <string name="menu_redo">重做</string>
-    <string name="menu_folder_color">文件夹颜色</string>
+    <string name="menu_customize_folder">自定义文件夹</string>
     <string name="menu_select_folder_color">选择文件夹颜色</string>
+    <string name="menu_select_folder_icon">选择文件夹图标</string>
 
     <!-- Navigation -->
     <string name="nav_library_items">库项目</string>

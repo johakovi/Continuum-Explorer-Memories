@@ -333,8 +333,9 @@
     <string name="menu_rotate">Kierrä</string>
     <string name="menu_undo">Peruuta</string>
     <string name="menu_redo">Kumoa</string>
-    <string name="menu_folder_color">Kansion väri</string>
+    <string name="menu_customize_folder">Mukauta kansiota</string>
     <string name="menu_select_folder_color">Valitse kansion väri</string>
+    <string name="menu_select_folder_icon">Valitse kansion kuvake</string>
 
     <!-- Navigation -->
     <string name="nav_library_items">Kirjaston kohteet</string>

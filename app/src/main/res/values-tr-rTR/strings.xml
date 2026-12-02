@@ -321,8 +321,9 @@
     <string name="menu_rotate">Döndür</string>
     <string name="menu_undo">Geri Al</string>
     <string name="menu_redo">Yinele</string>
-    <string name="menu_folder_color">Klasör rengi</string>
+    <string name="menu_customize_folder">Klasörü özelleştir</string>
     <string name="menu_select_folder_color">Klasör rengini seç</string>
+    <string name="menu_select_folder_icon">Klasör simgesini seç</string>
 
     <string name="nav_library_items">Kütüphane öğeleri</string>
     <string name="nav_home">Ana Sayfa</string>

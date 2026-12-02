@@ -333,8 +333,9 @@
     <string name="menu_rotate">Rotera</string>
     <string name="menu_undo">Ångra</string>
     <string name="menu_redo">Gör om</string>
-    <string name="menu_folder_color">Mappfärg</string>
+    <string name="menu_customize_folder">Anpassa mapp</string>
     <string name="menu_select_folder_color">Välj mappfärg</string>
+    <string name="menu_select_folder_icon">Välj mappikon</string>
 
     <!-- Navigation -->
     <string name="nav_library_items">Biblioteksobjekt</string>

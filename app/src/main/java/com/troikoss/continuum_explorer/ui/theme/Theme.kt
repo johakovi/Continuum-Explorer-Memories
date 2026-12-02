@@ -16,6 +16,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.ui.platform.LocalContext
 import com.troikoss.continuum_explorer.managers.SettingsManager
 import com.troikoss.continuum_explorer.managers.ThemeMode
@@ -216,6 +220,51 @@ object ThemeFolderColors {
         0xFFFF00FF, // Fuchsia
         0xFFFF69B4  // Hot Pink
     )
+}
+
+object ThemeFolderIcons {
+    data class FolderIconOption(val key: String, val icon: ImageVector)
+
+    val options = listOf(
+        FolderIconOption("star", Icons.Default.Star),
+        FolderIconOption("favorite", Icons.Default.Favorite),
+        FolderIconOption("home", Icons.Default.Home),
+        FolderIconOption("work", Icons.Default.Work),
+        FolderIconOption("person", Icons.Default.Person),
+        FolderIconOption("group", Icons.Default.Group),
+        FolderIconOption("music", Icons.Default.MusicNote),
+        FolderIconOption("headphones", Icons.Default.Headphones),
+        FolderIconOption("image", Icons.Default.Image),
+        FolderIconOption("camera", Icons.Default.CameraAlt),
+        FolderIconOption("movie", Icons.Default.Movie),
+        FolderIconOption("videocam", Icons.Default.Videocam),
+        FolderIconOption("document", Icons.Default.Description),
+        FolderIconOption("article", Icons.AutoMirrored.Filled.Article),
+        FolderIconOption("download", Icons.Default.Download),
+        FolderIconOption("cloud", Icons.Default.Cloud),
+        FolderIconOption("games", Icons.Default.SportsEsports),
+        FolderIconOption("code", Icons.Default.Code),
+        FolderIconOption("terminal", Icons.Default.Terminal),
+        FolderIconOption("lock", Icons.Default.Lock),
+        FolderIconOption("key", Icons.Default.Key),
+        FolderIconOption("archive", Icons.Default.Archive),
+        FolderIconOption("shopping", Icons.Default.ShoppingCart),
+        FolderIconOption("travel", Icons.Default.Flight),
+        FolderIconOption("school", Icons.Default.School),
+        FolderIconOption("tools", Icons.Default.Build),
+        FolderIconOption("settings", Icons.Default.Settings),
+        FolderIconOption("android", Icons.Default.Android),
+        FolderIconOption("bookmark", Icons.Default.Bookmark),
+        FolderIconOption("palette", Icons.Default.Palette),
+        FolderIconOption("finance", Icons.Default.AttachMoney),
+        FolderIconOption("storage", Icons.Default.Storage),
+        FolderIconOption("shield", Icons.Default.Shield),
+        FolderIconOption("location", Icons.Default.LocationOn)
+    )
+
+    private val map = options.associateBy { it.key }
+
+    fun getIcon(key: String): ImageVector? = map[key]?.icon
 }
 
 object FileExplorerTheme {
