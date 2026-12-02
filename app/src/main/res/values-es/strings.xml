@@ -588,7 +588,7 @@
     <string name="settings_donate">Donar</string>
     <string name="settings_donate_desc">Ayuda a mantener el proyecto donando al desarrollador &lt;3</string>
     <string name="settings_report_bug">Informar de un error</string>
-    <string name="settings_report_game">Informar de un juego para soporte</string>
+    <string name="settings_report_game">Reportar un juego para soporte</string>
 
     <!-- Inactivity Settings -->
     <string name="settings_system">Sistema y batería</string>

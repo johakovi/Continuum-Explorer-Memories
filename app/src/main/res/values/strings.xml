@@ -592,7 +592,7 @@
     <string name="settings_donate">Donate</string>
     <string name="settings_donate_desc">Help maintain the project by donating to the developer &lt;3</string>
     <string name="settings_report_bug">Report a bug</string>
-    <string name="settings_report_game">Report a game for support</string>
+    <string name="settings_report_game">Report a game for the support</string>
 
     <string name="settings_network_services">Network Services</string>
     <string name="settings_ftp_server">FTP Server</string>
