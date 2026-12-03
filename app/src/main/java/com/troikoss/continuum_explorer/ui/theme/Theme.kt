@@ -90,7 +90,9 @@ data class ExtendedColors(
     val statusBarColor: Color,
     val navigationBarColor: Color,
     val outline: Color,
-    val outlineVariant: Color
+    val outlineVariant: Color,
+    val popUpWindow: Color,
+    val popUpBorder: Color
 )
 
 fun ExtendedColors.withCustomColors(custom: CustomThemeColors): ExtendedColors {
@@ -157,7 +159,9 @@ fun ExtendedColors.withCustomColors(custom: CustomThemeColors): ExtendedColors {
         statusBarColor = custom.statusBarColor ?: statusBarColor,
         navigationBarColor = custom.navigationBarColor ?: navigationBarColor,
         outline = custom.outline ?: outline,
-        outlineVariant = custom.outlineVariant ?: outlineVariant
+        outlineVariant = custom.outlineVariant ?: outlineVariant,
+        popUpWindow = custom.popUpWindow ?: popUpWindow,
+        popUpBorder = custom.popUpBorder ?: popUpBorder
     )
 }
 
@@ -505,7 +509,9 @@ fun FileExplorerTheme(
                 statusBarColor = Color.Transparent,
                 navigationBarColor = Color.Transparent,
                 outline = Color(0xFF444446),
-                outlineVariant = Color(0xFF353537)
+                outlineVariant = Color(0xFF353537),
+                popUpWindow = Color(0xFF111111),
+                popUpBorder = Color(0xFF353537)
             )
         }
         isVeryLight -> {
@@ -574,7 +580,9 @@ fun FileExplorerTheme(
                 statusBarColor = Color.Transparent,
                 navigationBarColor = Color.Transparent,
                 outline = Color(0xFFA2A2A2),
-                outlineVariant = Color(0xFFA2A2A2)
+                outlineVariant = Color(0xFFA2A2A2),
+                popUpWindow = Color(0xFFF3F3F3),
+                popUpBorder = Color(0xFFDCDCDC)
             )
         }
         else -> {
@@ -641,7 +649,9 @@ fun FileExplorerTheme(
                 statusBarColor = Color.Transparent,
                 navigationBarColor = Color.Transparent,
                 outline = colorScheme.outline,
-                outlineVariant = colorScheme.outlineVariant
+                outlineVariant = colorScheme.outlineVariant,
+                popUpWindow = colorScheme.surfaceContainer,
+                popUpBorder = colorScheme.outlineVariant
             )
         }
     }

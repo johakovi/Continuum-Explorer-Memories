@@ -46,6 +46,8 @@ theme.json Supported Colour Keys:
    - commandPanelBackground
    - selectionBackground
    - sidebarIcons
+   - popUpWindow
+   - popUpBorder
    - primary
    - onPrimary
    - primaryContainer

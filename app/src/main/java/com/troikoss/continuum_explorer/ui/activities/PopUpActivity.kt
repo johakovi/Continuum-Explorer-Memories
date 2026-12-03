@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -138,36 +139,40 @@ class PopUpActivity : ComponentActivity() {
                                 .padding(vertical = 24.dp)
                                 .shadow(12.dp, MaterialTheme.shapes.medium),
                             shape = MaterialTheme.shapes.medium,
-                            color = extendedColors.sidebarBackground,
+                            color = extendedColors.popUpWindow,
+                            contentColor = extendedColors.textColor,
+                            border = BorderStroke(1.dp, extendedColors.popUpBorder),
                             tonalElevation = 4.dp
                         ) {
-                            val popupType by FileOperationsManager.popupType
+                            CompositionLocalProvider(LocalContentColor provides extendedColors.textColor) {
+                                val popupType by FileOperationsManager.popupType
                             
-                            AnimatedContent(
-                                targetState = popupType,
-                                transitionSpec = {
-                                    (fadeIn(animationSpec = tween(220, delayMillis = 90)) +
-                                            scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)))
-                                        .togetherWith(fadeOut(animationSpec = tween(90)))
-                                },
-                                label = "PopupContentTransition"
-                            ) { targetPopupType ->
-                                when (targetPopupType) {
-                                    PopupType.INPUT_TEXT -> InputContent { finish() }
-                                    PopupType.COLLISION -> CollisionContent()
-                                    PopupType.MOVE_COPY_CHOICE -> MoveCopyContent { finish() }
-                                    PopupType.DELETE_CONFIRM -> DeleteConfirmContent { finish() }
-                                    PopupType.DELETE_PERMANENT_CONFIRM -> DeletePermanentConfirmContent { finish() }
-                                    PopupType.PASSWORD_INPUT -> PasswordInputContent { finish() }
-                                    PopupType.EXTRACT_OPTIONS -> ExtractOptionsContent { finish() }
-                                    PopupType.ARCHIVE_OPTIONS -> ArchiveOptionsContent { finish() }
-                                    PopupType.SHORTCUTS -> ShortcutsContent { finish() }
-                                    PopupType.PROPERTIES -> PropertiesContent { finish() }
-                                    PopupType.NETWORK_CONNECTION -> NetworkConnectionContent { finish() }
-                                    PopupType.TERMINAL_DEBUG -> TerminalDebugContent { finish() }
-                                    PopupType.UNRESPONSIVE_SERVER -> UnresponsiveServerContent { finish() }
-                                    PopupType.ADD_TO_PLAYLIST -> AddToPlaylistContent { finish() }
-                                    else -> ProgressContent { finish() }
+                                AnimatedContent(
+                                    targetState = popupType,
+                                    transitionSpec = {
+                                        (fadeIn(animationSpec = tween(220, delayMillis = 90)) +
+                                                scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)))
+                                            .togetherWith(fadeOut(animationSpec = tween(90)))
+                                    },
+                                    label = "PopupContentTransition"
+                                ) { targetPopupType ->
+                                    when (targetPopupType) {
+                                        PopupType.INPUT_TEXT -> InputContent { finish() }
+                                        PopupType.COLLISION -> CollisionContent()
+                                        PopupType.MOVE_COPY_CHOICE -> MoveCopyContent { finish() }
+                                        PopupType.DELETE_CONFIRM -> DeleteConfirmContent { finish() }
+                                        PopupType.DELETE_PERMANENT_CONFIRM -> DeletePermanentConfirmContent { finish() }
+                                        PopupType.PASSWORD_INPUT -> PasswordInputContent { finish() }
+                                        PopupType.EXTRACT_OPTIONS -> ExtractOptionsContent { finish() }
+                                        PopupType.ARCHIVE_OPTIONS -> ArchiveOptionsContent { finish() }
+                                        PopupType.SHORTCUTS -> ShortcutsContent { finish() }
+                                        PopupType.PROPERTIES -> PropertiesContent { finish() }
+                                        PopupType.NETWORK_CONNECTION -> NetworkConnectionContent { finish() }
+                                        PopupType.TERMINAL_DEBUG -> TerminalDebugContent { finish() }
+                                        PopupType.UNRESPONSIVE_SERVER -> UnresponsiveServerContent { finish() }
+                                        PopupType.ADD_TO_PLAYLIST -> AddToPlaylistContent { finish() }
+                                        else -> ProgressContent { finish() }
+                                    }
                                 }
                             }
                         }

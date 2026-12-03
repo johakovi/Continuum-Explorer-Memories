@@ -97,7 +97,9 @@ data class CustomThemeColors(
     val outline: Color? = null,
     val outlineVariant: Color? = null,
     val statusBarColor: Color? = null,
-    val navigationBarColor: Color? = null
+    val navigationBarColor: Color? = null,
+    val popUpWindow: Color? = null,
+    val popUpBorder: Color? = null
 )
 
 data class ThemePack(
@@ -242,7 +244,9 @@ object ThemePackManager {
                     outline = getC("outline"),
                     outlineVariant = getC("outlineVariant"),
                     statusBarColor = getC("statusBarColor"),
-                    navigationBarColor = getC("navigationBarColor")
+                    navigationBarColor = getC("navigationBarColor"),
+                    popUpWindow = getC("popUpWindow"),
+                    popUpBorder = getC("popUpBorder")
                 )
             }
 
