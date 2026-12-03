@@ -257,10 +257,10 @@ fun TopBar(
                         interactionSource = interactionSource,
                         indication = null
                     ) {
-                        if (!appState.isAddressBarActive && !appState.isSearchUIActive) appState.isAddressBarActive = true
+                        if (!appState.isAddressBarActive && !appState.isSearchUIActive && appState.libraryItem != LibraryItem.Music) appState.isAddressBarActive = true
                     },
-                color = if (!appState.isSearchUIActive && !appState.isAddressBarActive && 
-                           (appState.libraryItem == LibraryItem.Home || appState.libraryItem == LibraryItem.Music)) 
+                color = if (!appState.isSearchUIActive && 
+                           (appState.libraryItem == LibraryItem.Home || appState.libraryItem == LibraryItem.Music || !appState.isAddressBarActive)) 
                            Color.Transparent 
                         else 
                            LocalExtendedColors.current.searchBoxBackground,
@@ -436,7 +436,7 @@ fun TopBar(
                                 )
                             }
                         }
-                    } else if (!appState.isAddressBarActive) {
+                    } else if (!appState.isAddressBarActive || appState.libraryItem == LibraryItem.Music) {
                         Row(
                             modifier = Modifier
                                 .padding(horizontal = 4.dp)
@@ -456,7 +456,14 @@ fun TopBar(
                                 .horizontalScroll(breadcrumbScrollState),
                             verticalAlignment = CenterVertically
                         ) {
-                            if ((appState.libraryItem == LibraryItem.Gallery || appState.libraryItem == LibraryItem.Videos) && appState.currentPath != null) {
+                            if (appState.libraryItem == LibraryItem.Music) {
+                                Text(
+                                    text = stringResource(R.string.menu_musicplayer),
+                                    modifier = Modifier.padding(horizontal = 15.dp),
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            } else if ((appState.libraryItem == LibraryItem.Gallery || appState.libraryItem == LibraryItem.Videos) && appState.currentPath != null) {
                                 // Library root button (Gallery or Videos)
                                 val rootLabel = if (appState.libraryItem == LibraryItem.Gallery) stringResource(R.string.nav_gallery) else stringResource(R.string.nav_video)
                                 val rootItem = if (appState.libraryItem == LibraryItem.Gallery) LibraryItem.Gallery else LibraryItem.Videos
@@ -768,13 +775,6 @@ fun TopBar(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.primary
-                                )
-                            } else if (appState.libraryItem == LibraryItem.Music) {
-                                Text(
-                                    text = stringResource(R.string.menu_musicplayer),
-                                    modifier = Modifier.padding(horizontal = 15.dp),
-                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             } else {
                                 Text(

@@ -32,7 +32,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImagePainter
+import coil.compose.SubcomposeAsyncImage
+import coil.compose.SubcomposeAsyncImageContent
 import ir.mahozad.multiplatform.wavyslider.material.WavySlider
 import ir.mahozad.multiplatform.wavyslider.WaveDirection
 import com.troikoss.continuum_explorer.model.UIAppearance
@@ -517,6 +521,58 @@ fun AudioPlayerBar(appState: FileExplorerState, modifier: Modifier = Modifier) {
                                     .padding(horizontal = horizontalPadding),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                if (!isPhone && currentTrack != null) {
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(end = 12.dp)
+                                            .size(44.dp)
+                                            .clip(RoundedCornerShape(12.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        SubcomposeAsyncImage(
+                                            model = currentTrack,
+                                            contentDescription = null,
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentScale = ContentScale.Crop
+                                        ) {
+                                            if (painter.state is AsyncImagePainter.State.Success) {
+                                                SubcomposeAsyncImageContent()
+                                            } else {
+                                                val iconTheme = SettingsManager.getEffectiveIconTheme(com.troikoss.continuum_explorer.managers.IconCategory.MUSIC)
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxSize()
+                                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    if (iconTheme == IconTheme.COLOURFULDUO) {
+                                                        Icon(
+                                                            painter = IconHelper.rememberThemePainter(resId = R.drawable.ic_music_logo_duo, category = com.troikoss.continuum_explorer.managers.IconCategory.MUSIC),
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(24.dp),
+                                                            tint = MaterialTheme.colorScheme.primary
+                                                        )
+                                                    } else if (iconTheme == IconTheme.COLOURFUL) {
+                                                        Icon(
+                                                            painter = IconHelper.rememberThemePainter(resId = R.drawable.ic_music_logo, category = com.troikoss.continuum_explorer.managers.IconCategory.MUSIC),
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(24.dp),
+                                                            tint = MaterialTheme.colorScheme.primary
+                                                        )
+                                                    } else {
+                                                        Icon(
+                                                            imageVector = Icons.Default.MusicNote,
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(24.dp),
+                                                            tint = MaterialTheme.colorScheme.primary
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
                                 BoxWithConstraints(
                                     modifier = Modifier.weight(1f),
                                     contentAlignment = Alignment.CenterStart
