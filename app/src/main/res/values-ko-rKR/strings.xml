@@ -615,6 +615,7 @@
     <string name="dialog_wait">기다리기</string>
     <string name="terminal_debug_title">터미널 디버그 출력</string>
     <string name="msg_empty_folder">빈 폴더</string>
+    <string name="msg_trash_empty">휴지통이 비어 있습니다</string>
     <string name="msg_search_not_found_folder">이 폴더에서 검색 결과를 찾지 못했습니다</string>
     <string name="msg_search_not_found_subfolders">이 폴더 및 하위 폴더에서 검색 결과를 찾지 못했습니다</string>
     <string name="settings_command_bar">명령 도구 모음</string>

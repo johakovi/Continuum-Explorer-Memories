@@ -616,6 +616,7 @@
     <string name="dialog_wait">Odota</string>
     <string name="terminal_debug_title">Terminaalin debug-tuloste</string>
     <string name="msg_empty_folder">Tyhjä kansio</string>
+    <string name="msg_trash_empty">Roskakori on tyhjä</string>
     <string name="msg_search_not_found_folder">Hakusi ei tuottanut tuloksia tässä kansiossa</string>
     <string name="msg_search_not_found_subfolders">Hakusi ei tuottanut tuloksia tässä kansiossa eikä alikansioissa</string>
     <string name="settings_command_bar">Komentopalkki</string>

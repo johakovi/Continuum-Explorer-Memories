@@ -616,6 +616,7 @@
     <string name="dialog_wait">Зачекати</string>
     <string name="terminal_debug_title">Вивід налагодження терміналу</string>
     <string name="msg_empty_folder">Порожня папка</string>
+    <string name="msg_trash_empty">Кошик порожній</string>
     <string name="msg_search_not_found_folder">У цій папці нічого не знайдено</string>
     <string name="msg_search_not_found_subfolders">У цій папці та підпапках нічого не знайдено</string>
     <string name="settings_command_bar">Панель команд</string>

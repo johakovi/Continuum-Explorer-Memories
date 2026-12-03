@@ -615,6 +615,7 @@
     <string name="dialog_wait">Подождать</string>
     <string name="terminal_debug_title">Вывод отладки терминала</string>
     <string name="msg_empty_folder">Пустая папка</string>
+    <string name="msg_trash_empty">Корзина пуста</string>
     <string name="msg_search_not_found_folder">В этой папке ничего не найдено</string>
     <string name="msg_search_not_found_subfolders">В этой папке и подпапках ничего не найдено</string>
     <string name="settings_command_bar">Панель команд</string>

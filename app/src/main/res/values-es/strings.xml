@@ -616,6 +616,7 @@
     <string name="dialog_wait">Esperar</string>
     <string name="terminal_debug_title">Salida de depuración del terminal</string>
     <string name="msg_empty_folder">Carpeta vacía</string>
+    <string name="msg_trash_empty">La papelera está vacía</string>
     <string name="msg_search_not_found_folder">No se encontró lo que buscas en esta carpeta</string>
     <string name="msg_search_not_found_subfolders">No se encontró lo que buscas en esta carpeta y subcarpetas</string>
     <string name="settings_command_bar">Barra de comandos</string>

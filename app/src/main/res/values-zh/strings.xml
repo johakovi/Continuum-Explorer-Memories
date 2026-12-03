@@ -616,6 +616,7 @@
     <string name="dialog_wait">等待</string>
     <string name="terminal_debug_title">终端调试输出</string>
     <string name="msg_empty_folder">空文件夹</string>
+    <string name="msg_trash_empty">回收站为空</string>
     <string name="msg_search_not_found_folder">在此文件夹中未找到您搜索的内容</string>
     <string name="msg_search_not_found_subfolders">在此文件夹及子文件夹中未找到您搜索的内容</string>
     <string name="settings_command_bar">命令栏</string>

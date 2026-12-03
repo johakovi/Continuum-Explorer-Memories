@@ -418,16 +418,24 @@ fun FileContentSQ(appState: FileExplorerState, isInWindowMode: Boolean = false, 
             } else if (appState.displayedLibraryItem == LibraryItem.Home) {
                 HomeView(appState = appState, onAddStorage = onAddStorage)
             } else if (isEmptyState) {
+                val isTrash = appState.displayedLibraryItem == LibraryItem.RecycleBin || appState.currentPath?.absolutePath?.contains("/.Trash") == true
                 val emptyMessage = if (appState.isSearchMode || appState.lastSearchQuery.isNotBlank()) {
                     if (appState.lastSearchSubfolders) {
                         stringResource(R.string.msg_search_not_found_subfolders)
                     } else {
                         stringResource(R.string.msg_search_not_found_folder)
                     }
+                } else if (isTrash) {
+                    stringResource(R.string.msg_trash_empty)
                 } else {
                     stringResource(R.string.msg_empty_folder)
                 }
-                EmptyStateView(emptyMessage)
+                val trashEmoticons = listOf("<(￣︶￣)>", "(＾∀＾)", "ᕕ(¬ ͜ ¬)ᕗ")
+                if (isTrash) {
+                    EmptyStateView(message = emptyMessage, emoticons = trashEmoticons)
+                } else {
+                    EmptyStateView(message = emptyMessage)
+                }
             } else {
                 FileLayout(
                     appState = appState,
@@ -494,9 +502,11 @@ fun FileContentSQ(appState: FileExplorerState, isInWindowMode: Boolean = false, 
 }
 
 @Composable
-private fun EmptyStateView(message: String = stringResource(R.string.msg_nothing_here)) {
-    val emoticons = remember { listOf("(ᵕ • ᴗ •)", "(⇀‸↼‶)", "(ᵕ ó ᴗ ò)") }
-    val emoticon = remember { emoticons.random() }
+private fun EmptyStateView(
+    message: String = stringResource(R.string.msg_nothing_here),
+    emoticons: List<String> = listOf("(ᵕ • ᴗ •)", "(⇀‸↼‶)", "(ᵕ ó ᴗ ò)")
+) {
+    val emoticon = remember(emoticons) { emoticons.random() }
 
     Box(
         modifier = Modifier.fillMaxSize(),

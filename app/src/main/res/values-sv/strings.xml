@@ -616,6 +616,7 @@
     <string name="dialog_wait">Vänta</string>
     <string name="terminal_debug_title">Debug-utskrift för terminal</string>
     <string name="msg_empty_folder">Tom mapp</string>
+    <string name="msg_trash_empty">Papperskorgen är tom</string>
     <string name="msg_search_not_found_folder">Hittade inte det du sökte i den här mappen</string>
     <string name="msg_search_not_found_subfolders">Hittade inte det du sökte i den här mappen och undermapparna</string>
     <string name="settings_command_bar">Kommandofält</string>

@@ -596,6 +596,7 @@
     <string name="dialog_wait">Bekle</string>
     <string name="terminal_debug_title">Terminal Hata Ayıklama Çıktısı</string>
     <string name="msg_empty_folder">Boş klasör</string>
+    <string name="msg_trash_empty">Çöp kutusu boş</string>
     <string name="msg_search_not_found_folder">Bu klasörde aradığınız bulunamadı</string>
     <string name="msg_search_not_found_subfolders">Bu klasörde ve alt klasörlerde aradığınız bulunamadı</string>
     <string name="settings_command_bar">Komut Çubuğu</string>

@@ -616,6 +616,7 @@
     <string name="dialog_wait">Esperar</string>
     <string name="terminal_debug_title">Saída de depuração do terminal</string>
     <string name="msg_empty_folder">Pasta vazia</string>
+    <string name="msg_trash_empty">A lixeira está vazia</string>
     <string name="msg_search_not_found_folder">Nada encontrado nesta pasta</string>
     <string name="msg_search_not_found_subfolders">Nada encontrado nesta pasta e subpastas</string>
     <string name="settings_command_bar">Barra de Comando</string>

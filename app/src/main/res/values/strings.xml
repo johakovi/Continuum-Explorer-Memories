@@ -616,6 +616,7 @@
     <string name="msg_nothing_here">There isn\'t anything yet</string>
     <string name="msg_video_nothing_here">No media or folders added to video manager</string>
     <string name="msg_empty_folder">Empty folder</string>
+    <string name="msg_trash_empty">Trash is empty</string>
     <string name="msg_search_not_found_folder">Didn\'t found what you search in this folder</string>
     <string name="msg_search_not_found_subfolders">Didn\'t found what you search in this folder and subfolders</string>
 
