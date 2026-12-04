@@ -368,6 +368,13 @@
     <string name="menu_add_to_playlist">添加到播放列表</string>
     <string name="msg_no_playlists">未找到播放列表，请先创建一个。</string>
     <string name="msg_added_to_playlist">已添加至 %1$s</string>
+    <string name="playlist_duplicate_title_single">歌曲已在播放列表中</string>
+    <string name="playlist_duplicate_title_multiple">部分歌曲已在播放列表中</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\" 已存在于播放列表 \"%2$s\" 中。是否再次添加？</string>
+    <string name="playlist_duplicate_message_multiple">%1$d 首歌曲已存在于播放列表 \"%2$s\" 中。是否仍然添加？</string>
+    <string name="playlist_duplicate_add">添加</string>
+    <string name="playlist_duplicate_add_all">添加全部</string>
+    <string name="playlist_duplicate_skip">跳过重复</string>
     <string name="gallery_filter_off_msg">过滤功能已关闭。显示所有媒体。</string>
     <string name="gallery_no_folders_msg">未添加文件夹。启用过滤后将使用标准媒体位置。</string>
     <string name="gallery_managed_folders">已管理的文件夹:</string>

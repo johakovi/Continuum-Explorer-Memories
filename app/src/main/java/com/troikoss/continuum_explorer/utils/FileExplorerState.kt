@@ -956,13 +956,29 @@ class FileExplorerState(
         params: SortParams,
         meta: Map<String, RecycleBinMetadata> = emptyMap()
     ): List<UniversalFile> {
+        val pathStr = currentPath?.path ?: ""
+        val isPlaylist = pathStr.endsWith(".m3u", true) || pathStr.endsWith(".m3u8", true) || pathStr.endsWith(".wpl", true)
+        val identityIndexMap = if (isPlaylist) {
+            java.util.IdentityHashMap<UniversalFile, Int>().apply {
+                rawList.forEachIndexed { i, f -> put(f, i) }
+            }
+        } else null
+
         return rawList.sortedWith { f1, f2 ->
             if (f1.isDirectory && !f2.isDirectory) return@sortedWith -1
             if (!f1.isDirectory && f2.isDirectory) return@sortedWith 1
 
             val result = when (params.columnType) {
                 FileColumnType.NAME -> f1.name.lowercase().compareTo(f2.name.lowercase())
-                FileColumnType.DATE -> f1.lastModified.compareTo(f2.lastModified)
+                FileColumnType.DATE -> {
+                    if (isPlaylist && identityIndexMap != null) {
+                        val i1 = identityIndexMap[f1] ?: 0
+                        val i2 = identityIndexMap[f2] ?: 0
+                        i1.compareTo(i2)
+                    } else {
+                        f1.lastModified.compareTo(f2.lastModified)
+                    }
+                }
                 FileColumnType.SIZE -> f1.length.compareTo(f2.length)
                 FileColumnType.TYPE -> {
                     val meta1 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f1.providerId)

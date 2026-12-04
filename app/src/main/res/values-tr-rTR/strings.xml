@@ -355,6 +355,13 @@
     <string name="menu_add_to_playlist">Oynatma Listesine Ekle</string>
     <string name="msg_no_playlists">Oynatma listesi bulunamadı. Önce bir tane oluşturun.</string>
     <string name="msg_added_to_playlist">%1$s listesine eklendi</string>
+    <string name="playlist_duplicate_title_single">Şarkı zaten çalma listesinde</string>
+    <string name="playlist_duplicate_title_multiple">Şarkılar zaten çalma listesinde</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\" zaten \"%2$s\" çalma listesinde var. Tekrar eklemek istiyor musunuz?</string>
+    <string name="playlist_duplicate_message_multiple">%1$d şarkı zaten \"%2$s\" çalma listesinde var. Yine de eklemek istiyor musunuz?</string>
+    <string name="playlist_duplicate_add">Ekle</string>
+    <string name="playlist_duplicate_add_all">Tümünü ekle</string>
+    <string name="playlist_duplicate_skip">Yinelenenleri atla</string>
     <string name="gallery_filter_off_msg">Filtreleme şu anda KAPALI. Tüm medya gösteriliyor.</string>
     <string name="gallery_no_folders_msg">Hiçbir klasör eklenmedi. Filtreleme etkinleştirilirse standart medya konumları kullanılacaktır.</string>
     <string name="gallery_managed_folders">Yönetilen Klasörler:</string>

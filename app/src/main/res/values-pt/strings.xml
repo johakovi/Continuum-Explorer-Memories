@@ -372,6 +372,13 @@
     <string name="menu_add_to_playlist">Adicionar à Lista de Reprodução</string>
     <string name="msg_no_playlists">Nenhuma lista de reprodução encontrada. Crie uma primeiro.</string>
     <string name="msg_added_to_playlist">Adicionado a %1$s</string>
+    <string name="playlist_duplicate_title_single">Música já na playlist</string>
+    <string name="playlist_duplicate_title_multiple">Músicas já na playlist</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\" já está na playlist \"%2$s\". Deseja adicionar novamente?</string>
+    <string name="playlist_duplicate_message_multiple">%1$d músicas já estão na playlist \"%2$s\". Deseja adicioná-las mesmo assim?</string>
+    <string name="playlist_duplicate_add">Adicionar</string>
+    <string name="playlist_duplicate_add_all">Adicionar todas</string>
+    <string name="playlist_duplicate_skip">Ignorar duplicadas</string>
     <string name="gallery_filter_off_msg">A filtragem está DESATIVADA. Mostrando todos os ficheiros multimédia.</string>
     <string name="gallery_no_folders_msg">Nenhuma pasta adicionada. Os locais de multimédia padrão serão usados se a filtragem estiver ativada.</string>
     <string name="gallery_managed_folders">Pastas geridas:</string>

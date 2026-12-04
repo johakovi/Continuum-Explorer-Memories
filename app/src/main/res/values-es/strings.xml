@@ -369,6 +369,13 @@
     <string name="menu_add_to_playlist">Añadir a lista de reproducción</string>
     <string name="msg_no_playlists">No se han encontrado listas de reproducción. Crea una primero.</string>
     <string name="msg_added_to_playlist">Añadido a %1$s</string>
+    <string name="playlist_duplicate_title_single">Canción ya en la lista de reproducción</string>
+    <string name="playlist_duplicate_title_multiple">Canciones ya en la lista de reproducción</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\" ya está en la lista \"%2$s\". ¿Quieres añadirla de nuevo?</string>
+    <string name="playlist_duplicate_message_multiple">%1$d canciones ya están en la lista \"%2$s\". ¿Quieres añadirlas de nuevo?</string>
+    <string name="playlist_duplicate_add">Añadir</string>
+    <string name="playlist_duplicate_add_all">Añadir todas</string>
+    <string name="playlist_duplicate_skip">Omitir duplicados</string>
     <string name="gallery_filter_off_msg">El filtrado está DESACTIVADO. Mostrando todos los archivos multimedia.</string>
     <string name="gallery_no_folders_msg">No se han añadido carpetas. Se usarán las ubicaciones multimedia estándar si el filtrado está activado.</string>
     <string name="gallery_managed_folders">Carpetas gestionadas:</string>

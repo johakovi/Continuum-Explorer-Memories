@@ -368,6 +368,13 @@
     <string name="menu_add_to_playlist">Lägg till i spellista</string>
     <string name="msg_no_playlists">Inga spellistor hittades. Skapa en först.</string>
     <string name="msg_added_to_playlist">Tillagd i %1$s</string>
+    <string name="playlist_duplicate_title_single">Låten finns redan i spellistan</string>
+    <string name="playlist_duplicate_title_multiple">Låtar finns redan i spellistan</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\" finns redan i spellistan \"%2$s\". Vill du lägga till den en gång till?</string>
+    <string name="playlist_duplicate_message_multiple">%1$d låtar finns redan i spellistan \"%2$s\". Vill du lägga till dem ändå?</string>
+    <string name="playlist_duplicate_add">Lägg till</string>
+    <string name="playlist_duplicate_add_all">Lägg till alla</string>
+    <string name="playlist_duplicate_skip">Hoppa över dubbletter</string>
     <string name="gallery_filter_off_msg">Filtrering är för närvarande AV. Visar all media.</string>
     <string name="gallery_no_folders_msg">Inga mappar tillagda. Standardmediaplatser kommer att användas om filtrering är aktiverad.</string>
     <string name="gallery_managed_folders">Hanterade mappar:</string>

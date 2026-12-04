@@ -69,25 +69,39 @@ object PlaylistManager {
         }
     }
 
-    fun removeSongsFromPlaylist(playlistFile: File, songPaths: List<String>): Boolean {
-        if (!playlistFile.exists() || !playlistFile.isFile || songPaths.isEmpty()) return false
+    fun removePlaylistEntriesByIndex(playlistFile: File, indices: List<Int>): Boolean {
+        if (!playlistFile.exists() || !playlistFile.isFile || indices.isEmpty()) return false
         return try {
             val ext = playlistFile.extension.lowercase()
             if (ext == "wpl") {
-                var content = playlistFile.readText()
-                songPaths.forEach { path ->
-                    val escapedPath = Regex.escape(path)
-                    val regex = Regex("\\s*<media\\s+src=\"$escapedPath\"\\s*/?>\\s*", RegexOption.IGNORE_CASE)
-                    content = content.replace(regex, "\n")
+                val content = playlistFile.readText()
+                val regex = Regex("<media\\s+src=\"[^\"]+\"\\s*/?>", RegexOption.IGNORE_CASE)
+                val matches = regex.findAll(content).toList()
+                val indexSet = indices.toSet()
+                var newContent = content
+                matches.indices.reversed().forEach { matchIndex ->
+                    if (indexSet.contains(matchIndex)) {
+                        val match = matches[matchIndex]
+                        newContent = newContent.replaceRange(match.range, "")
+                    }
                 }
-                playlistFile.writeText(content)
+                playlistFile.writeText(newContent)
                 true
             } else {
                 val lines = playlistFile.readLines()
-                val pathSet = songPaths.toSet()
-                val newLines = lines.filter { line ->
+                val indexSet = indices.toSet()
+                var songCounter = 0
+                val newLines = mutableListOf<String>()
+                lines.forEach { line ->
                     val trimmed = line.trim()
-                    trimmed.isEmpty() || trimmed.startsWith("#") || !pathSet.contains(trimmed)
+                    if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                        newLines.add(line)
+                    } else {
+                        if (!indexSet.contains(songCounter)) {
+                            newLines.add(line)
+                        }
+                        songCounter++
+                    }
                 }
                 playlistFile.writeText(newLines.joinToString("\n") + if (newLines.isNotEmpty()) "\n" else "")
                 true
@@ -138,6 +152,30 @@ object PlaylistManager {
         return ext == "m3u" || ext == "m3u8" || ext == "wpl"
     }
 
+    fun getExistingSongPaths(playlistFile: File): Set<String> {
+        if (!playlistFile.exists() || !playlistFile.isFile) return emptySet()
+        val paths = mutableSetOf<String>()
+        try {
+            val rawPaths = when (playlistFile.extension.lowercase()) {
+                "wpl" -> parseWpl(playlistFile)
+                else -> parseM3u(playlistFile)
+            }
+            rawPaths.forEach { raw ->
+                val trimmed = raw.trim()
+                if (trimmed.isNotEmpty()) {
+                    paths.add(trimmed.replace('\\', '/'))
+                    val resolved = resolveFile(playlistFile, trimmed)
+                    if (resolved != null) {
+                        paths.add(resolved.absolutePath.replace('\\', '/'))
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return paths
+    }
+
     suspend fun getPlaylistSongs(context: Context, playlistFile: File): List<UniversalFile> {
         val songs = mutableListOf<UniversalFile>()
         if (!playlistFile.exists()) return songs
@@ -148,7 +186,7 @@ object PlaylistManager {
                 else -> parseM3u(playlistFile)
             }
 
-            paths.forEach { path ->
+            paths.forEachIndexed { index, path ->
                 val file = resolveFile(playlistFile, path)
                 if (file != null) {
                     val metadata = MusicMetadataManager.getSongMetadata(file.absolutePath)
@@ -161,7 +199,8 @@ object PlaylistManager {
                             provider = LocalProvider,
                             providerId = file.absolutePath,
                             parentId = file.parentFile?.absolutePath,
-                            mimeType = "audio/*"
+                            mimeType = "audio/*",
+                            playlistIndex = index
                         )
                     )
                 }

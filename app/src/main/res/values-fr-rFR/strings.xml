@@ -369,6 +369,13 @@
     <string name="menu_add_to_playlist">Ajouter à la liste de lecture</string>
     <string name="msg_no_playlists">Aucune liste de lecture trouvée. Créez-en une d\'abord.</string>
     <string name="msg_added_to_playlist">Ajouté à %1$s</string>
+    <string name="playlist_duplicate_title_single">Morceau déjà dans la playlist</string>
+    <string name="playlist_duplicate_title_multiple">Morceaux déjà dans la playlist</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\" est déjà dans la playlist \"%2$s\". Voulez-vous l\'ajouter à nouveau ?</string>
+    <string name="playlist_duplicate_message_multiple">%1$d morceaux sont déjà dans la playlist \"%2$s\". Voulez-vous les ajouter à nouveau ?</string>
+    <string name="playlist_duplicate_add">Ajouter</string>
+    <string name="playlist_duplicate_add_all">Tout ajouter</string>
+    <string name="playlist_duplicate_skip">Ignorer les doublons</string>
     <string name="gallery_filter_off_msg">Le filtrage est actuellement DÉSACTIVÉ. Affichage de tous les médias.</string>
     <string name="gallery_no_folders_msg">Aucun dossier ajouté. Les emplacements multimédias standards seront utilisés si le filtrage est activé.</string>
     <string name="gallery_managed_folders">Dossiers gérés :</string>

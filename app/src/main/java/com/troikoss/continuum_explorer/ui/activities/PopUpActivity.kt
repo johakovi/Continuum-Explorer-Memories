@@ -67,6 +67,7 @@ import com.troikoss.continuum_explorer.managers.DeleteResult
 import com.troikoss.continuum_explorer.managers.ExtractSettings
 import com.troikoss.continuum_explorer.managers.FileOperationsManager
 import com.troikoss.continuum_explorer.managers.MoveCopyResult
+import com.troikoss.continuum_explorer.managers.PlaylistDuplicateResult
 import com.troikoss.continuum_explorer.managers.PopupType
 import com.troikoss.continuum_explorer.utils.IconHelper
 import com.troikoss.continuum_explorer.managers.SettingsManager
@@ -94,6 +95,10 @@ class PopUpActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        FileOperationsManager.setClosePopupListener {
+            finish()
+        }
 
         window.setRestrictedCaptionAreaListener { rect ->
             val density = resources.displayMetrics.density
@@ -171,6 +176,7 @@ class PopUpActivity : ComponentActivity() {
                                         PopupType.TERMINAL_DEBUG -> TerminalDebugContent { finish() }
                                         PopupType.UNRESPONSIVE_SERVER -> UnresponsiveServerContent { finish() }
                                         PopupType.ADD_TO_PLAYLIST -> AddToPlaylistContent { finish() }
+                                        PopupType.PLAYLIST_DUPLICATE_CONFIRM -> PlaylistDuplicateConfirmContent { finish() }
                                         else -> ProgressContent { finish() }
                                     }
                                 }
@@ -180,6 +186,11 @@ class PopUpActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        FileOperationsManager.setClosePopupListener(null)
     }
     
     override fun onResume() {
@@ -300,7 +311,6 @@ fun AddToPlaylistContent(onDismiss: () -> Unit) {
                 Surface(
                     onClick = {
                         FileOperationsManager.confirmPlaylistSelection(playlist)
-                        onDismiss()
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
@@ -333,9 +343,92 @@ fun AddToPlaylistContent(onDismiss: () -> Unit) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = {
                 FileOperationsManager.confirmPlaylistSelection(null)
-                onDismiss()
+                FileOperationsManager.closePopup()
             }) {
                 Text(stringResource(id = android.R.string.cancel))
+            }
+        }
+    }
+}
+
+@Composable
+fun PlaylistDuplicateConfirmContent(onClose: () -> Unit) {
+    val songName = FileOperationsManager.playlistDuplicateSongName.value
+    val playlistName = FileOperationsManager.playlistDuplicatePlaylistName.value
+    val duplicateCount = FileOperationsManager.playlistDuplicateCount.intValue
+    val totalCount = FileOperationsManager.playlistDuplicateTotalCount.intValue
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    Column(modifier = Modifier.padding(16.dp)) {
+        val titleText = if (duplicateCount > 1) {
+            stringResource(R.string.playlist_duplicate_title_multiple)
+        } else {
+            stringResource(R.string.playlist_duplicate_title_single)
+        }
+        
+        Text(
+            text = titleText,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        
+        val messageText = if (totalCount == 1 || duplicateCount == 1) {
+            stringResource(R.string.playlist_duplicate_message_single, songName, playlistName)
+        } else {
+            stringResource(R.string.playlist_duplicate_message_multiple, duplicateCount, playlistName)
+        }
+
+        Text(
+            text = messageText,
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+
+        AdaptiveButtonBar(modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = {
+                FileOperationsManager.onPlaylistDuplicateChoice(PlaylistDuplicateResult.CANCEL)
+                onClose()
+            }) {
+                Text(stringResource(R.string.cancel), maxLines = 1, softWrap = false)
+            }
+
+            if (duplicateCount < totalCount) {
+                Button(
+                    onClick = {
+                        FileOperationsManager.onPlaylistDuplicateChoice(PlaylistDuplicateResult.SKIP_DUPLICATES)
+                        onClose()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    )
+                ) {
+                    Text(stringResource(R.string.playlist_duplicate_skip), maxLines = 1, softWrap = false)
+                }
+            }
+
+            Button(
+                onClick = {
+                    FileOperationsManager.onPlaylistDuplicateChoice(PlaylistDuplicateResult.ADD_ALL)
+                    onClose()
+                },
+                modifier = Modifier.focusRequester(focusRequester),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                val buttonText = if (totalCount > 1) {
+                    stringResource(R.string.playlist_duplicate_add_all)
+                } else {
+                    stringResource(R.string.playlist_duplicate_add)
+                }
+                Text(buttonText, maxLines = 1, softWrap = false)
             }
         }
     }

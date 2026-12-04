@@ -368,6 +368,13 @@
     <string name="menu_add_to_playlist">Lisää soittolistaan</string>
     <string name="msg_no_playlists">Soittolistoja ei löytynyt. Luo sellainen ensin.</string>
     <string name="msg_added_to_playlist">Lisätty kohteeseen %1$s</string>
+    <string name="playlist_duplicate_title_single">Kappale on jo soittolistalla</string>
+    <string name="playlist_duplicate_title_multiple">Kappaleita on jo soittolistalla</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\" on jo soittolistalla \"%2$s\". Haluatko lisätä sen toiseen kertaan?</string>
+    <string name="playlist_duplicate_message_multiple">%1$d kappaletta on jo soittolistalla \"%2$s\". Haluatko lisätä ne silti?</string>
+    <string name="playlist_duplicate_add">Lisää</string>
+    <string name="playlist_duplicate_add_all">Lisää kaikki</string>
+    <string name="playlist_duplicate_skip">Ohita kaksoiskappaleet</string>
     <string name="gallery_filter_off_msg">Suodatus on tällä hetkellä POIS PÄÄLTÄ. Näytetään kaikki media.</string>
     <string name="gallery_no_folders_msg">Kansioita ei ole lisätty. Käytetään tavallisia mediasijainteja, jos suodatus on päällä.</string>
     <string name="gallery_managed_folders">Hallinnoidut kansiot:</string>

@@ -109,6 +109,7 @@ data class UniversalFile(
     val providerId: String,
     val parentId: String? = null,
     val mimeType: String? = null,
+    val playlistIndex: Int = -1,
 ) {
     // Legacy convenience accessors — delegate to the provider so existing code compiles
     val fileRef: File?

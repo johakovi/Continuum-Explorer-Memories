@@ -9,6 +9,7 @@ import android.widget.Toast
 import com.troikoss.continuum_explorer.R
 import com.troikoss.continuum_explorer.managers.FileOperationsManager
 import com.troikoss.continuum_explorer.managers.OperationType
+import com.troikoss.continuum_explorer.managers.PlaylistDuplicateResult
 import com.troikoss.continuum_explorer.managers.SettingsManager
 import com.troikoss.continuum_explorer.managers.UndoManager
 import com.troikoss.continuum_explorer.ui.activities.NewWindowActivity
@@ -217,8 +218,10 @@ fun FileExplorerState.deleteSelection(forcePermanent: Boolean = false) {
     if (isPlaylist) {
         val playlistFile = currentPath!!
         scope.launch(Dispatchers.IO) {
-            val paths = selectedItems.map { it.providerId }
-            com.troikoss.continuum_explorer.managers.PlaylistManager.removeSongsFromPlaylist(playlistFile, paths)
+            val indicesToRemove = selectedItems.map { it.playlistIndex }.filter { it >= 0 }
+            if (indicesToRemove.isNotEmpty()) {
+                com.troikoss.continuum_explorer.managers.PlaylistManager.removePlaylistEntriesByIndex(playlistFile, indicesToRemove)
+            }
             refresh()?.join()
             withContext(Dispatchers.Main) { selectionManager.clear() }
             GlobalEvents.triggerRefresh()
@@ -553,16 +556,67 @@ fun FileExplorerState.addToPlaylist(items: List<UniversalFile>) {
 
         val selectedPlaylist = FileOperationsManager.requestPlaylistSelection(songsToAdd, playlists).await()
         if (selectedPlaylist != null) {
-            withContext(Dispatchers.IO) {
-                val playlistFile = File(selectedPlaylist.providerId)
-                com.troikoss.continuum_explorer.managers.PlaylistManager.addSongsToPlaylist(playlistFile, songsToAdd.map { it.providerId })
+            val playlistFile = File(selectedPlaylist.providerId)
+            
+            val existingPaths = withContext(Dispatchers.IO) {
+                com.troikoss.continuum_explorer.managers.PlaylistManager.getExistingSongPaths(playlistFile)
             }
-            val msg = if (songsToAdd.size > 1) {
-                "${songsToAdd.size} ${context.getString(R.string.menu_music)} -> ${selectedPlaylist.name}"
+
+            val duplicateSongs = songsToAdd.filter { song ->
+                val songPath = song.providerId.replace('\\', '/').trim()
+                val absPath = try { File(song.providerId).absolutePath.replace('\\', '/') } catch (_: Exception) { "" }
+                existingPaths.contains(songPath) || (absPath.isNotEmpty() && existingPaths.contains(absPath))
+            }
+
+            val finalSongsToAdd = if (duplicateSongs.isNotEmpty()) {
+                val songNameForDialog = if (songsToAdd.size == 1) {
+                    songsToAdd.first().name
+                } else if (duplicateSongs.size == 1) {
+                    duplicateSongs.first().name
+                } else {
+                    "${duplicateSongs.size} songs"
+                }
+
+                val choice = FileOperationsManager.requestPlaylistDuplicateConfirm(
+                    songName = songNameForDialog,
+                    playlistName = selectedPlaylist.name,
+                    duplicateCount = duplicateSongs.size,
+                    totalCount = songsToAdd.size
+                )
+
+                when (choice) {
+                    PlaylistDuplicateResult.ADD_ALL -> songsToAdd
+                    PlaylistDuplicateResult.SKIP_DUPLICATES -> {
+                        val duplicateIds = duplicateSongs.map { it.providerId }.toSet()
+                        songsToAdd.filter { it.providerId !in duplicateIds }
+                    }
+                    PlaylistDuplicateResult.CANCEL -> emptyList()
+                }
             } else {
-                context.getString(R.string.msg_added_to_playlist, selectedPlaylist.name)
+                FileOperationsManager.closePopup()
+                songsToAdd
             }
-            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+
+            if (finalSongsToAdd.isNotEmpty()) {
+                val success = withContext(Dispatchers.IO) {
+                    com.troikoss.continuum_explorer.managers.PlaylistManager.addSongsToPlaylist(playlistFile, finalSongsToAdd.map { it.providerId })
+                }
+                if (duplicateSongs.isNotEmpty()) {
+                    FileOperationsManager.closePopup()
+                }
+                if (success) {
+                    val msg = if (finalSongsToAdd.size > 1) {
+                        "${finalSongsToAdd.size} ${context.getString(R.string.menu_music)} -> ${selectedPlaylist.name}"
+                    } else {
+                        context.getString(R.string.msg_added_to_playlist, selectedPlaylist.name)
+                    }
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                FileOperationsManager.closePopup()
+            }
+        } else {
+            FileOperationsManager.closePopup()
         }
     }
 }

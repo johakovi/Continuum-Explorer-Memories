@@ -310,7 +310,10 @@ object IconHelper {
             it.endsWith(".m4a") || it.endsWith(".flac") || file.mimeType?.startsWith("audio/") == true
         }
         
-        val category = if (isAudio) com.troikoss.continuum_explorer.managers.IconCategory.MUSIC 
+        val isMusicVirtual = file.providerId.startsWith("virtual://music") || file.providerId.startsWith("virtual://music_album:")
+        val isPlaylistFile = file.providerId.lowercase().let { it.endsWith(".m3u") || it.endsWith(".m3u8") || it.endsWith(".wpl") }
+        
+        val category = if (isAudio || isMusicVirtual || isPlaylistFile) com.troikoss.continuum_explorer.managers.IconCategory.MUSIC 
                        else com.troikoss.continuum_explorer.managers.IconCategory.FILES_FOLDERS
         
         val iconTheme = SettingsManager.getEffectiveIconTheme(category)
@@ -482,19 +485,30 @@ object IconHelper {
                     val isPlaylistFile = providerPath.lowercase().let { it.endsWith(".m3u") || it.endsWith(".m3u8") || it.endsWith(".wpl") }
 
                     if (isMusicVirtual || isPlaylistFile) {
-                        val musicRes = when {
-                            providerPath.endsWith("/songs") -> if (isDuo) R.drawable.ic_music_music_duo else R.drawable.ic_music_music
-                            providerPath.endsWith("/albums") -> if (isDuo) R.drawable.ic_music_album_duo else R.drawable.ic_music_album
-                            providerPath.endsWith("/favourites") -> if (isDuo) R.drawable.ic_music_favourite_duo else R.drawable.ic_music_favourite
-                            providerPath.endsWith("/playlists") || isPlaylistFile -> if (isDuo) R.drawable.ic_music_playlist_duo else R.drawable.ic_music_playlist
-                            else -> if (isDuo) R.drawable.ic_music_logo_duo else R.drawable.ic_music_logo
+                        val musicIconTheme = SettingsManager.getEffectiveIconTheme(com.troikoss.continuum_explorer.managers.IconCategory.MUSIC)
+                        if (musicIconTheme == IconTheme.MATERIAL) {
+                            Icon(
+                                imageVector = getIconForItem(file),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                tint = finalTint
+                            )
+                        } else {
+                            val isMusicDuo = musicIconTheme == IconTheme.COLOURFULDUO
+                            val musicRes = when {
+                                providerPath.endsWith("/songs") -> if (isMusicDuo) R.drawable.ic_music_music_duo else R.drawable.ic_music_music
+                                providerPath.endsWith("/albums") -> if (isMusicDuo) R.drawable.ic_music_album_duo else R.drawable.ic_music_album
+                                providerPath.endsWith("/favourites") -> if (isMusicDuo) R.drawable.ic_music_favourite_duo else R.drawable.ic_music_favourite
+                                providerPath.endsWith("/playlists") || isPlaylistFile -> if (isMusicDuo) R.drawable.ic_music_playlist_duo else R.drawable.ic_music_playlist
+                                else -> if (isMusicDuo) R.drawable.ic_music_logo_duo else R.drawable.ic_music_logo
+                            }
+                            Icon(
+                                painter = rememberThemePainter(resId = musicRes, category = com.troikoss.continuum_explorer.managers.IconCategory.MUSIC),
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                tint = finalTint
+                            )
                         }
-                        Icon(
-                            painter = rememberThemePainter(resId = musicRes),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            tint = finalTint
-                        )
                     } else {
                         val baseFolderRes = if (isDuo) R.drawable.ic_folder_duo else R.drawable.ic_folder
                         Icon(

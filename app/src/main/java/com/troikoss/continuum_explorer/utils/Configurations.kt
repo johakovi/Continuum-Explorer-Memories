@@ -191,9 +191,16 @@ class FolderConfigurations(private val context: Context) {
                 }
             }
         }
-        val default = when (key) {
-            "virtual://recent" -> SortParams(FileColumnType.DATE, SortOrder.Descending)
-            "virtual://recycle_bin" -> SortParams(FileColumnType.DATE_DELETED, SortOrder.Descending)
+        val isPlaylistKey = key != null && (
+            key.startsWith("virtual://playlist:") ||
+            key.lowercase().endsWith(".m3u") ||
+            key.lowercase().endsWith(".m3u8") ||
+            key.lowercase().endsWith(".wpl")
+        )
+        val default = when {
+            key == "virtual://recent" -> SortParams(FileColumnType.DATE, SortOrder.Descending)
+            key == "virtual://recycle_bin" -> SortParams(FileColumnType.DATE_DELETED, SortOrder.Descending)
+            isPlaylistKey -> SortParams(FileColumnType.DATE, SortOrder.Ascending)
             else -> SortParams(FileColumnType.NAME, SortOrder.Ascending)
         }
         updateSortParams(default, null)

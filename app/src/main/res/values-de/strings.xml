@@ -368,6 +368,13 @@
     <string name="menu_add_to_playlist">Zur Playlist hinzufügen</string>
     <string name="msg_no_playlists">Keine Playlists gefunden. Erstellen Sie zuerst eine.</string>
     <string name="msg_added_to_playlist">Zu %1$s hinzugefügt</string>
+    <string name="playlist_duplicate_title_single">Titel bereits in Playlist</string>
+    <string name="playlist_duplicate_title_multiple">Titel bereits in Playlist</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\" ist bereits in Playlist \"%2$s\". Möchtest du ihn erneut hinzufügen?</string>
+    <string name="playlist_duplicate_message_multiple">%1$d Titel sind bereits in Playlist \"%2$s\". Möchtest du sie trotzdem hinzufügen?</string>
+    <string name="playlist_duplicate_add">Hinzufügen</string>
+    <string name="playlist_duplicate_add_all">Alle hinzufügen</string>
+    <string name="playlist_duplicate_skip">Duplikate überspringen</string>
     <string name="gallery_filter_off_msg">Filterung ist momentan AUS. Alle Medien werden angezeigt.</string>
     <string name="gallery_no_folders_msg">Keine Ordner hinzugefügt. Standard-Medienorte werden verwendet, wenn die Filterung aktiviert ist.</string>
     <string name="gallery_managed_folders">Verwaltete Ordner:</string>

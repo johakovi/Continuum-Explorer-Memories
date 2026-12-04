@@ -368,6 +368,13 @@
     <string name="menu_add_to_playlist">Додати до плейліста</string>
     <string name="msg_no_playlists">Плейлістів не знайдено. Спочатку створіть один.</string>
     <string name="msg_added_to_playlist">Додано до %1$s</string>
+    <string name="playlist_duplicate_title_single">Пісня вже у плейлисті</string>
+    <string name="playlist_duplicate_title_multiple">Пісні вже у плейлисті</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\" вже є у плейлисті \"%2$s\". Додати її повторно?</string>
+    <string name="playlist_duplicate_message_multiple">%1$d пісень вже є у плейлисті \"%2$s\". Все одно додати їх?</string>
+    <string name="playlist_duplicate_add">Додати</string>
+    <string name="playlist_duplicate_add_all">Додати всі</string>
+    <string name="playlist_duplicate_skip">Пропустити дублікати</string>
     <string name="gallery_filter_off_msg">Фільтрування наразі ВИМКНЕНО. Відображаються всі медіафайли.</string>
     <string name="gallery_no_folders_msg">Жодної папки не додано. Будуть використані стандартні розташування медіафайлів, якщо фільтрування увімкнено.</string>
     <string name="gallery_managed_folders">Керовані папки:</string>

@@ -44,7 +44,14 @@ enum class PopupType {
     NETWORK_CONNECTION,
     TERMINAL_DEBUG,
     UNRESPONSIVE_SERVER,
-    ADD_TO_PLAYLIST
+    ADD_TO_PLAYLIST,
+    PLAYLIST_DUPLICATE_CONFIRM
+}
+
+enum class PlaylistDuplicateResult {
+    ADD_ALL,
+    SKIP_DUPLICATES,
+    CANCEL
 }
 
 enum class WaitResult {
@@ -186,6 +193,23 @@ object FileOperationsManager {
     var playlistOptions = mutableStateListOf<UniversalFile>()
     private var playlistDeferred: CompletableDeferred<UniversalFile?>? = null
 
+    // Playlist Duplicate Confirmation State
+    var playlistDuplicateSongName = mutableStateOf("")
+    var playlistDuplicatePlaylistName = mutableStateOf("")
+    var playlistDuplicateCount = mutableIntStateOf(0)
+    var playlistDuplicateTotalCount = mutableIntStateOf(0)
+    private var playlistDuplicateDeferred: CompletableDeferred<PlaylistDuplicateResult>? = null
+
+    private var closePopupListener: (() -> Unit)? = null
+
+    fun setClosePopupListener(listener: (() -> Unit)?) {
+        closePopupListener = listener
+    }
+
+    fun closePopup() {
+        closePopupListener?.invoke()
+    }
+
     // Unresponsive Server State
     private var waitDeferred: CompletableDeferred<WaitResult>? = null
 
@@ -232,6 +256,29 @@ object FileOperationsManager {
     fun confirmPlaylistSelection(playlist: UniversalFile?) {
         playlistDeferred?.complete(playlist)
         playlistDeferred = null
+    }
+
+    suspend fun requestPlaylistDuplicateConfirm(
+        songName: String,
+        playlistName: String,
+        duplicateCount: Int,
+        totalCount: Int
+    ): PlaylistDuplicateResult {
+        playlistDuplicateSongName.value = songName
+        playlistDuplicatePlaylistName.value = playlistName
+        playlistDuplicateCount.intValue = duplicateCount
+        playlistDuplicateTotalCount.intValue = totalCount
+        popupType.value = PopupType.PLAYLIST_DUPLICATE_CONFIRM
+        isOperating.value = false
+        val deferred = CompletableDeferred<PlaylistDuplicateResult>()
+        playlistDuplicateDeferred = deferred
+        notifyListeners()
+        return deferred.await()
+    }
+
+    fun onPlaylistDuplicateChoice(choice: PlaylistDuplicateResult) {
+        playlistDuplicateDeferred?.complete(choice)
+        playlistDuplicateDeferred = null
     }
 
     fun getTitleText(context: Context): String {
@@ -599,6 +646,8 @@ object FileOperationsManager {
         archiveDeferred?.complete(ArchiveSettings("", CompressionMethod.STORE, CompressionLevel.NORMAL, EncryptionMethod.NONE, null, false, true))
         networkConnectionDeferred?.complete(null)
         waitDeferred?.complete(WaitResult.CANCEL)
+        playlistDeferred?.takeIf { !it.isCompleted }?.complete(null)
+        playlistDuplicateDeferred?.takeIf { !it.isCompleted }?.complete(PlaylistDuplicateResult.CANCEL)
         notifyListeners()
     }
 

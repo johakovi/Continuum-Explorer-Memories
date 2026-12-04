@@ -368,6 +368,13 @@
     <string name="menu_add_to_playlist">재생 목록에 추가</string>
     <string name="msg_no_playlists">재생 목록이 없습니다. 먼저 하나를 만드세요.</string>
     <string name="msg_added_to_playlist">%1$s에 추가됨</string>
+    <string name="playlist_duplicate_title_single">재생목록에 이미 있는 곡</string>
+    <string name="playlist_duplicate_title_multiple">재생목록에 이미 있는 곡들</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\"이(가) 이미 \"%2$s\" 재생목록에 있습니다. 다시 추가하시겠습니까?</string>
+    <string name="playlist_duplicate_message_multiple">%1$d개의 곡이 이미 \"%2$s\" 재생목록에 있습니다. 그래도 추가하시겠습니까?</string>
+    <string name="playlist_duplicate_add">추가</string>
+    <string name="playlist_duplicate_add_all">모두 추가</string>
+    <string name="playlist_duplicate_skip">중복 건너뛰기</string>
     <string name="gallery_filter_off_msg">필터링이 현재 꺼져 있습니다. 모든 미디어를 표시합니다.</string>
     <string name="gallery_no_folders_msg">추가된 폴더가 없습니다. 필터링이 활성화된 경우 표준 미디어 위치가 사용됩니다.</string>
     <string name="gallery_managed_folders">관리되는 폴더:</string>

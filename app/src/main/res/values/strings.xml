@@ -394,6 +394,13 @@
     <string name="menu_add_to_playlist">Add to Playlist</string>
     <string name="msg_no_playlists">No playlists found. Create one first.</string>
     <string name="msg_added_to_playlist">Added to %1$s</string>
+    <string name="playlist_duplicate_title_single">Song Already in Playlist</string>
+    <string name="playlist_duplicate_title_multiple">Songs Already in Playlist</string>
+    <string name="playlist_duplicate_message_single">\"%1$s\" is already in playlist \"%2$s\". Do you want to add a second copy?</string>
+    <string name="playlist_duplicate_message_multiple">%1$d songs are already in playlist \"%2$s\". Do you want to add them again?</string>
+    <string name="playlist_duplicate_add">Add</string>
+    <string name="playlist_duplicate_add_all">Add All</string>
+    <string name="playlist_duplicate_skip">Skip Duplicates</string>
     <string name="gallery_filter_off_msg">Filtering is currently OFF. Showing all media.</string>
     <string name="gallery_no_folders_msg">No folders added. Standard media locations will be used if filtering is enabled.</string>
     <string name="gallery_managed_folders">Managed Folders:</string>
@@ -628,7 +635,7 @@
     <string name="settings_timeout_hours">%1$d hours</string>
     <string name="settings_timeout_disabled">Never</string>
 
-    <string name="settings_custom_theme">Theme customizing</string>
+    <string name="settings_custom_theme">Theme customising</string>
     <string name="settings_icon_style">Icon style</string>
     <string name="settings_icon_style_custom">Custom</string>
     <string name="settings_music_player">Music player</string>
