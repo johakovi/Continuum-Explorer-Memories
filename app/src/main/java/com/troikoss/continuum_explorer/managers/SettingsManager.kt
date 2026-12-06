@@ -297,6 +297,11 @@ object SettingsManager {
 
     private var isInitialized = false
 
+    fun reload(context: Context) {
+        isInitialized = false
+        init(context)
+    }
+
     fun init(context: Context) {
         if (isInitialized) return
         isInitialized = true

@@ -659,5 +659,15 @@
     <string name="menu_remove_from_favourites">Remove from favourites</string>
     <string name="msg_removed_from_playlist">Removed from playlist</string>
     <string name="msg_removed_from_favourites">Removed from favourites</string>
+
+    <string name="settings_backup_restore" translatable="false">Backup &amp; Restore</string>
+    <string name="settings_export" translatable="false">Export Settings (.zip)</string>
+    <string name="settings_export_desc" translatable="false">Export preferences, themes, and network storages to a .zip file</string>
+    <string name="settings_import" translatable="false">Import Settings (.zip)</string>
+    <string name="settings_import_desc" translatable="false">Import preferences, themes, and network storages from a .zip file</string>
+    <string name="msg_settings_exported" translatable="false">Settings exported successfully</string>
+    <string name="msg_settings_export_failed" translatable="false">Failed to export settings</string>
+    <string name="msg_settings_imported" translatable="false">Settings imported successfully</string>
+    <string name="msg_settings_import_failed" translatable="false">Failed to import settings</string>
 </resources>
 

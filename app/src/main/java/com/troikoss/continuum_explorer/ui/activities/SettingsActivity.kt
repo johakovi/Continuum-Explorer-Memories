@@ -37,6 +37,8 @@ import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
@@ -61,6 +63,7 @@ import com.troikoss.continuum_explorer.managers.FileOperationsManager
 import com.troikoss.continuum_explorer.managers.IconStyle
 import com.troikoss.continuum_explorer.managers.IconTheme
 import com.troikoss.continuum_explorer.managers.SettingsManager
+import com.troikoss.continuum_explorer.managers.SettingsBackupManager
 import com.troikoss.continuum_explorer.managers.ThemeMode
 import com.troikoss.continuum_explorer.managers.ThemeShape
 import com.troikoss.continuum_explorer.managers.ThemeTopMode
@@ -148,6 +151,40 @@ fun SettingsScreen(onBack: () -> Unit) {
             } catch (_: Exception) {
             }
             SettingsManager.setTabBarBackgroundUri(context, it.toString())
+        }
+    }
+
+    val exportSettingsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri: Uri? ->
+        uri?.let {
+            coroutineScope.launch {
+                val success = context.contentResolver.openOutputStream(it)?.use { stream ->
+                    SettingsBackupManager.exportSettings(context, stream)
+                } ?: false
+                if (success) {
+                    Toast.makeText(context, R.string.msg_settings_exported, Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, R.string.msg_settings_export_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    val importSettingsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        uri?.let {
+            coroutineScope.launch {
+                val success = context.contentResolver.openInputStream(it)?.use { stream ->
+                    SettingsBackupManager.importSettings(context, stream)
+                } ?: false
+                if (success) {
+                    Toast.makeText(context, R.string.msg_settings_imported, Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(context, R.string.msg_settings_import_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 
@@ -707,6 +744,33 @@ fun SettingsScreen(onBack: () -> Unit) {
                     Text(text)
                 },
                 modifier = Modifier.clickable { showLanguageDialog = true }
+            )
+
+            HorizontalDivider()
+
+            Text(
+                stringResource(R.string.settings_backup_restore),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(16.dp)
+            )
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_export)) },
+                supportingContent = { Text(stringResource(R.string.settings_export_desc)) },
+                leadingContent = { Icon(Icons.Default.FileUpload, contentDescription = null) },
+                modifier = Modifier.clickable {
+                    exportSettingsLauncher.launch("continuum_settings_backup.zip")
+                }
+            )
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_import)) },
+                supportingContent = { Text(stringResource(R.string.settings_import_desc)) },
+                leadingContent = { Icon(Icons.Default.FileDownload, contentDescription = null) },
+                modifier = Modifier.clickable {
+                    importSettingsLauncher.launch(arrayOf("application/zip", "application/x-zip-compressed", "*/*"))
+                }
             )
 
             HorizontalDivider()
