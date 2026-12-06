@@ -107,7 +107,8 @@ data class ThemePack(
     val lightColors: CustomThemeColors,
     val darkColors: CustomThemeColors,
     val iconDir: File?,
-    val themeRoot: File? = null
+    val themeRoot: File? = null,
+    val tabBarBgFile: File? = null
 )
 
 object ThemePackManager {
@@ -129,11 +130,16 @@ object ThemePackManager {
 
     fun loadPack(context: Context, zipFile: File): Boolean {
         try {
+            val persistentZipFile = File(context.filesDir, "active_theme_pack.zip")
+            if (zipFile.absolutePath != persistentZipFile.absolutePath) {
+                zipFile.copyTo(persistentZipFile, overwrite = true)
+            }
+
             val extractDir = File(context.filesDir, "active_theme")
             if (extractDir.exists()) extractDir.deleteRecursively()
             extractDir.mkdirs()
 
-            ZipFile(zipFile).use { zip ->
+            ZipFile(persistentZipFile).use { zip ->
                 zip.entries().asSequence().forEach { entry ->
                     val outFile = File(extractDir, entry.name)
                     if (entry.isDirectory) {
@@ -155,11 +161,11 @@ object ThemePackManager {
             val themeRoot = themeJsonFile.parentFile ?: extractDir
             val json = JSONObject(themeJsonFile.readText())
             val name = json.optString("name", "Custom Theme")
-            
+
             fun parseColors(obj: JSONObject?): CustomThemeColors {
                 if (obj == null) return CustomThemeColors()
                 fun getC(key: String): Color? = if (obj.has(key)) obj.getString(key).toColor() else null
-                
+
                 return CustomThemeColors(
                     sidebarBackground = getC("sidebarBackground"),
                     topBarBackground = getC("topBarBackground"),
@@ -254,12 +260,44 @@ object ThemePackManager {
             val darkColors = parseColors(json.optJSONObject("dark"))
             val iconDir = File(themeRoot, "icons").let { if (it.exists()) it else File(themeRoot, "Icons") }
 
-            _currentPack.value = ThemePack(name, lightColors, darkColors, if (iconDir.exists()) iconDir else null, themeRoot)
+            val tabBarBgDir = listOf("tabbg", "TabBg", "tabBg", "TABBG", "tab_bg", "Tab_Bg").firstNotNullOfOrNull { name ->
+                val f = File(themeRoot, name)
+                if (f.exists() && f.isDirectory) f else null
+            } ?: extractDir.walkTopDown().firstOrNull { it.isDirectory && it.name.equals("tabbg", ignoreCase = true) }
+
+            val imageExtensions = listOf(".png", ".PNG", ".webp", ".WEBP", ".jpg", ".JPG", ".jpeg", ".JPEG")
+            val sourceTabBarBgFile = tabBarBgDir?.listFiles()?.firstOrNull { file ->
+                file.isFile && imageExtensions.any { file.name.endsWith(it, ignoreCase = true) }
+            }
+
+            val tabBarBgFile: File? = if (sourceTabBarBgFile != null && sourceTabBarBgFile.exists()) {
+                val destFile = File(context.filesDir, "tab_bar_background_image.png")
+                sourceTabBarBgFile.copyTo(destFile, overwrite = true)
+                destFile
+            } else null
+
+            if (tabBarBgFile != null && tabBarBgFile.exists()) {
+                SettingsManager.setTabBarBackgroundUri(context, android.net.Uri.fromFile(tabBarBgFile).toString())
+            } else {
+                val currentUri = SettingsManager.tabBarBackgroundUri.value
+                if ((currentUri != null && currentUri.contains("active_theme")) || (currentUri != null && currentUri.contains("tab_bar_background_image"))) {
+                    SettingsManager.setTabBarBackgroundUri(context, null)
+                }
+            }
+
+            _currentPack.value = ThemePack(
+                name = name,
+                lightColors = lightColors,
+                darkColors = darkColors,
+                iconDir = if (iconDir.exists()) iconDir else null,
+                themeRoot = themeRoot,
+                tabBarBgFile = tabBarBgFile
+            )
             iconCache.clear()
-            
+
             context.getSharedPreferences("explorer_settings", Context.MODE_PRIVATE)
-                .edit().putString("active_theme_pack", zipFile.absolutePath).apply()
-            
+                .edit().putString("active_theme_pack", persistentZipFile.absolutePath).apply()
+
             return true
         } catch (e: Exception) {
             e.printStackTrace()
@@ -270,8 +308,8 @@ object ThemePackManager {
     private fun findFile(dir: File, name: String): File? {
         val rootFile = File(dir, name)
         if (rootFile.exists()) return rootFile
-        
-        dir.listFiles()?.forEach { 
+
+        dir.listFiles()?.forEach {
             if (it.isDirectory) {
                 val found = findFile(it, name)
                 if (found != null) return found
@@ -283,6 +321,10 @@ object ThemePackManager {
     fun clearPack(context: Context) {
         _currentPack.value = null
         iconCache.clear()
+        val currentUri = SettingsManager.tabBarBackgroundUri.value
+        if (currentUri != null && currentUri.contains("active_theme")) {
+            SettingsManager.setTabBarBackgroundUri(context, null)
+        }
         context.getSharedPreferences("explorer_settings", Context.MODE_PRIVATE)
             .edit().remove("active_theme_pack").apply()
         File(context.filesDir, "active_theme").deleteRecursively()
@@ -291,7 +333,7 @@ object ThemePackManager {
     fun getCustomIcon(name: String): Bitmap? {
         val pack = _currentPack.value ?: return null
         val iconDir = pack.iconDir ?: pack.themeRoot ?: return null
-        
+
         if (iconCache.containsKey(name)) return iconCache[name]
 
         val extensions = listOf(".png", ".PNG", ".webp", ".WEBP", ".jpg", ".JPG", ".jpeg", ".JPEG")

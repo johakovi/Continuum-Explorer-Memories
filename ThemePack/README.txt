@@ -3,10 +3,12 @@ Continuum Explorer Theme Pack Example
 Structure:
 - theme.json (Colors configuration)
 - icons/ (Folder containing .png icons)
+- tabbg/ (Folder containing an image file for tab bar background)
 
 To use:
 1. Customize theme.json colors.
 2. Add your own 128x128 or larger PNG icons in the icons/ folder.
+3. Add an image file (e.g. .png, .jpg, .webp) in the tabbg/ folder for the tab bar background.
    Supported names match drawable resources:
    - ic_folder.png
    - ic_nav_gallery.png

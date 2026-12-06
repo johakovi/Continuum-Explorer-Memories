@@ -142,8 +142,8 @@ open class MainActivity : AppCompatActivity() {
 
         // Initialize settings, crash logger and storage providers
         CrashLogger.init(applicationContext)
-        SettingsManager.init(applicationContext)
         com.troikoss.continuum_explorer.managers.ThemePackManager.init(applicationContext)
+        SettingsManager.init(applicationContext)
         com.troikoss.continuum_explorer.managers.MusicMetadataManager.init(applicationContext)
         StorageProviders.init(applicationContext)
 
