@@ -1,6 +1,7 @@
 package com.troikoss.continuum_explorer.ui.activities
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import android.text.format.Formatter
@@ -32,6 +33,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.window.Dialog
@@ -96,6 +98,16 @@ class PopUpActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            window.insetsController?.setSystemBarsAppearance(
+                android.view.WindowInsetsController.APPEARANCE_TRANSPARENT_CAPTION_BAR_BACKGROUND,
+                android.view.WindowInsetsController.APPEARANCE_TRANSPARENT_CAPTION_BAR_BACKGROUND
+            )
+            window.insetsController?.hide(android.view.WindowInsets.Type.captionBar())
+        }
+
+        window.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+
         FileOperationsManager.setClosePopupListener {
             finish()
         }
@@ -129,6 +141,10 @@ class PopUpActivity : ComponentActivity() {
                     finish()
                 }
 
+                val context = LocalContext.current
+                val configuration = LocalConfiguration.current
+                val isWindowed = (context as? Activity)?.isInMultiWindowMode == true || configuration.screenWidthDp < 500
+
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
@@ -139,19 +155,24 @@ class PopUpActivity : ComponentActivity() {
                         exit = scaleOut(targetScale = 0.9f) + fadeOut()
                     ) {
                         Surface(
-                            modifier = Modifier
-                                .fillMaxWidth(0.9f)
-                                .padding(vertical = 24.dp)
-                                .shadow(12.dp, MaterialTheme.shapes.medium),
-                            shape = MaterialTheme.shapes.medium,
+                            modifier = if (isWindowed) {
+                                Modifier.fillMaxSize()
+                            } else {
+                                Modifier
+                                    .widthIn(min = 320.dp, max = 480.dp)
+                                    .fillMaxWidth(0.9f)
+                                    .padding(vertical = 24.dp)
+                                    .shadow(12.dp, MaterialTheme.shapes.medium)
+                            },
+                            shape = if (isWindowed) androidx.compose.ui.graphics.RectangleShape else MaterialTheme.shapes.medium,
                             color = extendedColors.popUpWindow,
                             contentColor = extendedColors.textColor,
-                            border = BorderStroke(1.dp, extendedColors.popUpBorder),
-                            tonalElevation = 4.dp
+                            border = if (isWindowed) null else BorderStroke(1.dp, extendedColors.popUpBorder),
+                            tonalElevation = if (isWindowed) 0.dp else 4.dp
                         ) {
                             CompositionLocalProvider(LocalContentColor provides extendedColors.textColor) {
                                 val popupType by FileOperationsManager.popupType
-                            
+
                                 AnimatedContent(
                                     targetState = popupType,
                                     transitionSpec = {
