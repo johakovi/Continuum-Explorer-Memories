@@ -1,5 +1,4 @@
-
-Continuum Explorer Memories
+Memories Explorer
 
 Multifunctional filemanager, for working with your files or just to play your media!
 Works with tablets, desktops and phones. UI Adapts to your device screen.
@@ -23,7 +22,7 @@ File managament:
 - Game Save Manager
 - Shizuku privilege
 - Termux privilege
-- Formatting tool (coming soon)
+- Formatting tool
 
 Themes:
 - Custom theme packs
