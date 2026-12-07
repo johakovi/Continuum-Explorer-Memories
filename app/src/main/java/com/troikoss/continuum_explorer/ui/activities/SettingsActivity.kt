@@ -58,7 +58,6 @@ import com.troikoss.continuum_explorer.ui.theme.FileExplorerTheme
 import com.troikoss.continuum_explorer.ui.theme.ThemeFolderColors
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.troikoss.continuum_explorer.managers.AppIconOption
@@ -1962,12 +1961,7 @@ fun AppIconPreview(
             Image(
                 bitmap = iconBitmap,
                 contentDescription = null,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer(
-                        scaleX = 1.45f,
-                        scaleY = 1.45f
-                    )
+                modifier = Modifier.fillMaxSize()
             )
         }
     }
