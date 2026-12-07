@@ -20,13 +20,13 @@ Liberapay:
 OpenCollective: 
 Bitcoin: 
 
-AutoName: Continuum Explorer Memories
+AutoName: Memories Explorer
 
 RepoType: git
 Repo: https://gitlab.com/fdroid/fdroidclient.git (TÄYTYY TEHDÄ!)
 
 Builds:
-  - versionName: 'Memories M10'
-    versionCode: 50
+  - versionName: 'M10'
+    versionCode: 52
     commit: c626ce5f6d3e10ae15942f01ff028be310cc695a (TÄYTYY MÄÄRITTÄÄ)
     init: rm -f build.xml (TÄYTYY MÄÄRITTÄÄ)

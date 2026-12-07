@@ -1746,7 +1746,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                             // App Name and Version
                             Column {
                                 Text(
-                                    "Continuum Explorer",
+                                    "Memories Explorer",
                                     style = MaterialTheme.typography.titleMedium
                                 )
                                 Text(
