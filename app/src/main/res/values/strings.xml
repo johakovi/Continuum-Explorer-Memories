@@ -209,10 +209,10 @@
     <string name="settings_choose_app_name">Choose App Name</string>
     <string name="settings_app_icon" translatable="false">App Icon</string>
     <string name="settings_choose_app_icon" translatable="false">Choose App Icon</string>
-    <string name="app_icon_original" translatable="false">Continuum Explorer (Original)</string>
-    <string name="app_icon_yellow" translatable="false">Continuum Yellow</string>
-    <string name="app_icon_black" translatable="false">Continuum Black</string>
-    <string name="app_icon_doodle" translatable="false">Doodle</string>
+    <string name="app_icon_original" translatable="false">Original</string>
+    <string name="app_icon_yellow" translatable="false">Yellow</string>
+    <string name="app_icon_black" translatable="false">Black</string>
+    <string name="app_icon_art" translatable="false">Art (johakovi)</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_system">System default</string>
     <string name="settings_theme_light">Light mode</string>

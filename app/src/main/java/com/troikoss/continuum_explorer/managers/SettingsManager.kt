@@ -12,11 +12,22 @@ import com.troikoss.continuum_explorer.model.SubtitleStyle
 import com.troikoss.continuum_explorer.model.SubtitleFontSize
 import com.troikoss.continuum_explorer.utils.GlobalEvents
 
-enum class AppNameOption(val stringResId: Int, val aliasClassName: String) {
-    MEMORIES_EXPLORER(R.string.app_name, "com.troikoss.continuum_explorer.ui.activities.MainActivityAlias1"),
-    CONTINUUM_EXPLORER(R.string.app_name2, "com.troikoss.continuum_explorer.ui.activities.MainActivityAlias2"),
-    FILE_EXPLORER(R.string.app_name3, "com.troikoss.continuum_explorer.ui.activities.MainActivityAlias3"),
-    MY_FILES(R.string.app_name4, "com.troikoss.continuum_explorer.ui.activities.MainActivityAlias4")
+enum class AppNameOption(val stringResId: Int, val aliasSuffix: String) {
+    MEMORIES_EXPLORER(R.string.app_name, "1"),
+    CONTINUUM_EXPLORER(R.string.app_name2, "2"),
+    FILE_EXPLORER(R.string.app_name3, "3"),
+    MY_FILES(R.string.app_name4, "4")
+}
+
+enum class AppIconOption(
+    val titleResId: Int,
+    val aliasSuffix: String,
+    val mipmapResId: Int
+) {
+    ORIGINAL(R.string.app_icon_original, "", R.mipmap.ic_launcher),
+    YELLOW(R.string.app_icon_yellow, "Yellow", R.mipmap.ic_launcher_yellow),
+    BLACK(R.string.app_icon_black, "Black", R.mipmap.ic_launcher_black),
+    ART(R.string.app_icon_art, "Art", R.mipmap.ic_launcher_art)
 }
 
 enum class DetailsMode {
@@ -88,6 +99,7 @@ object SettingsManager {
     private const val KEY_HOME_ICON_THEME = "home_icon_theme"
     private const val KEY_CUSTOM_THEME_MODE = "custom_theme_mode"
     private const val KEY_APP_NAME_OPTION = "app_name_option"
+    private const val KEY_APP_ICON_OPTION = "app_icon_option"
 
     private const val KEY_LANGUAGE = "language"
     private const val KEY_DETAILS_MODE = "details_mode"
@@ -176,6 +188,9 @@ object SettingsManager {
 
     private val _appName = mutableStateOf(AppNameOption.MEMORIES_EXPLORER)
     val appName: State<AppNameOption> = _appName
+
+    private val _appIcon = mutableStateOf(AppIconOption.ORIGINAL)
+    val appIcon: State<AppIconOption> = _appIcon
 
     private val _language = mutableStateOf("system")
     val language: State<String> = _language
@@ -412,7 +427,15 @@ object SettingsManager {
             AppNameOption.MEMORIES_EXPLORER
         }
         _appName.value = appNameOpt
-        applyAppNameAlias(context, appNameOpt)
+
+        val savedAppIcon = prefs.getString(KEY_APP_ICON_OPTION, AppIconOption.ORIGINAL.name)
+        val appIconOpt = try {
+            AppIconOption.valueOf(savedAppIcon ?: AppIconOption.ORIGINAL.name)
+        } catch (_: Exception) {
+            AppIconOption.ORIGINAL
+        }
+        _appIcon.value = appIconOpt
+        applyLauncherAlias(context, appNameOpt, appIconOpt)
 
         _tabBarBackgroundUri.value = prefs.getString(KEY_TAB_BAR_BACKGROUND_URI, null)
 
@@ -533,29 +556,53 @@ object SettingsManager {
         _appName.value = option
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_APP_NAME_OPTION, option.name).apply()
-        applyAppNameAlias(context, option)
+        applyLauncherAlias(context, option, _appIcon.value)
         GlobalEvents.triggerConfigUpdate()
     }
 
+    fun setAppIcon(context: Context, option: AppIconOption) {
+        _appIcon.value = option
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_APP_ICON_OPTION, option.name).apply()
+        applyLauncherAlias(context, _appName.value, option)
+        GlobalEvents.triggerConfigUpdate()
+    }
 
+    private fun getAliasClassName(nameOption: AppNameOption, iconOption: AppIconOption): String {
+        return "com.troikoss.continuum_explorer.ui.activities.MainActivityAlias${nameOption.aliasSuffix}${iconOption.aliasSuffix}"
+    }
 
-    private fun applyAppNameAlias(context: Context, option: AppNameOption) {
+    private fun applyLauncherAlias(context: Context, nameOption: AppNameOption, iconOption: AppIconOption) {
         try {
             val pm = context.packageManager
             val packageName = context.packageName
-            AppNameOption.entries.forEach { target ->
-                val componentName = android.content.ComponentName(packageName, target.aliasClassName)
-                val newState = if (target == option) {
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                } else {
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                }
-                if (pm.getComponentEnabledSetting(componentName) != newState) {
-                    pm.setComponentEnabledSetting(
-                        componentName,
-                        newState,
-                        android.content.pm.PackageManager.DONT_KILL_APP
-                    )
+
+            // Enable the target alias first so there is always an active launcher entry
+            val targetComponent = android.content.ComponentName(packageName, getAliasClassName(nameOption, iconOption))
+            if (pm.getComponentEnabledSetting(targetComponent) != android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                pm.setComponentEnabledSetting(
+                    targetComponent,
+                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP
+                )
+            }
+
+            // Disable all other aliases
+            for (n in AppNameOption.entries) {
+                for (i in AppIconOption.entries) {
+                    if (n == nameOption && i == iconOption) continue
+                    val componentName = android.content.ComponentName(packageName, getAliasClassName(n, i))
+                    val currentState = pm.getComponentEnabledSetting(componentName)
+                    val isDefaultEnabled = (n == AppNameOption.MEMORIES_EXPLORER && i == AppIconOption.ORIGINAL)
+                    val needsDisable = currentState == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
+                        (currentState == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && isDefaultEnabled)
+                    if (needsDisable) {
+                        pm.setComponentEnabledSetting(
+                            componentName,
+                            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                            android.content.pm.PackageManager.DONT_KILL_APP
+                        )
+                    }
                 }
             }
         } catch (e: Exception) {

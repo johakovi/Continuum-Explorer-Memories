@@ -56,6 +56,12 @@ import coil.compose.rememberAsyncImagePainter
 import com.troikoss.continuum_explorer.R
 import com.troikoss.continuum_explorer.ui.theme.FileExplorerTheme
 import com.troikoss.continuum_explorer.ui.theme.ThemeFolderColors
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
+import com.troikoss.continuum_explorer.managers.AppIconOption
 import com.troikoss.continuum_explorer.managers.AppNameOption
 import com.troikoss.continuum_explorer.managers.DeleteBehavior
 import com.troikoss.continuum_explorer.managers.DetailsMode
@@ -97,6 +103,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val themeContent = SettingsManager.themeContent.value
     val themeTop = SettingsManager.themeTop.value
     val appNameOption = SettingsManager.appName.value
+    val appIconOption = SettingsManager.appIcon.value
     val language = SettingsManager.language.value
     val detailsMode = SettingsManager.detailsMode.value
     val startingPage = SettingsManager.startingPage.value
@@ -195,6 +202,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     var showThemeContentDialog by remember { mutableStateOf(false) }
     var showThemeTopDialog by remember { mutableStateOf(false) }
     var showAppNameDialog by remember { mutableStateOf(false) }
+    var showAppIconDialog by remember { mutableStateOf(false) }
     var showIconStyleDialog by remember { mutableStateOf(false) }
     var showMusicIconDialog by remember { mutableStateOf(false) }
     var showSidebarIconDialog by remember { mutableStateOf(false) }
@@ -242,6 +250,18 @@ fun SettingsScreen(onBack: () -> Unit) {
                 headlineContent = { Text(stringResource(R.string.settings_app_name)) },
                 supportingContent = { Text(stringResource(appNameOption.stringResId)) },
                 modifier = Modifier.clickable { showAppNameDialog = true }
+            )
+
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_app_icon)) },
+                supportingContent = { Text(stringResource(appIconOption.titleResId)) },
+                trailingContent = {
+                    AppIconPreview(
+                        mipmapResId = appIconOption.mipmapResId,
+                        modifier = Modifier.size(36.dp)
+                    )
+                },
+                modifier = Modifier.clickable { showAppIconDialog = true }
             )
 
             ListItem(
@@ -1572,6 +1592,49 @@ fun SettingsScreen(onBack: () -> Unit) {
                 )
             }
 
+            if (showAppIconDialog) {
+                AlertDialog(
+                    onDismissRequest = { showAppIconDialog = false },
+                    title = { Text(stringResource(R.string.settings_choose_app_icon)) },
+                    text = {
+                        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                            AppIconOption.entries.forEach { option ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            SettingsManager.setAppIcon(context, option)
+                                            showAppIconDialog = false
+                                        }
+                                        .padding(vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = appIconOption == option,
+                                        onClick = null
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    AppIconPreview(
+                                        mipmapResId = option.mipmapResId,
+                                        modifier = Modifier.size(36.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Text(
+                                        text = stringResource(option.titleResId),
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showAppIconDialog = false }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    }
+                )
+            }
+
             if (showShortcutsDialog) {
                 LaunchedEffect(Unit) {
                     FileOperationsManager.showShortcuts()
@@ -1654,8 +1717,9 @@ fun SettingsScreen(onBack: () -> Unit) {
 
                 // This part safely loads your app icon so it doesn't crash
                 val context = LocalContext.current
-                val appIcon = remember {
-                    context.packageManager.getApplicationIcon(context.packageName)
+                val appIcon = remember(appIconOption) {
+                    ContextCompat.getDrawable(context, appIconOption.mipmapResId)
+                        ?: context.packageManager.getApplicationIcon(context.packageName)
                 }
                 val bulletStyle = MaterialTheme.typography.bodyMedium.copy(
                     textIndent = TextIndent(firstLine = 0.sp, restLine = 14.sp)
@@ -1876,5 +1940,35 @@ fun OptionItem(label: String, selected: Boolean, onClick: () -> Unit) {
         RadioButton(selected = selected, onClick = null)
         Spacer(modifier = Modifier.width(16.dp))
         Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+fun AppIconPreview(
+    mipmapResId: Int,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val iconBitmap = remember(mipmapResId) {
+        ContextCompat.getDrawable(context, mipmapResId)
+            ?.toBitmap(width = 144, height = 144)
+            ?.asImageBitmap()
+    }
+    Box(
+        modifier = modifier.clip(RoundedCornerShape(10.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        if (iconBitmap != null) {
+            Image(
+                bitmap = iconBitmap,
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer(
+                        scaleX = 1.45f,
+                        scaleY = 1.45f
+                    )
+            )
+        }
     }
 }
