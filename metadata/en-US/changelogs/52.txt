@@ -1,8 +1,8 @@
-## Memories M10 update! Making app to be more polished!
+Memories M10 update! Making app to be more polished!
 
 This time update came much later than what previous updates frequence were and there is reason for that. M10 update is important milestone for this app and I want to make it be as polish as it can be! I knew that in this app there is some bugs but I was not expected of this much! I tested almost every feature and fixed what I can, so this update will be as smooth as possible for users and for me.
 
-_P.S. If you want to make this file manager to look like with your preferences then check out in the settings menu and this apps wiki in github!_ 👀
+P.S. If you want to make this file manager to look like with your preferences then check out in the settings menu and this apps wiki in github! 👀
 
 New additions:
 - Animations for content window (togglable in the settings)
