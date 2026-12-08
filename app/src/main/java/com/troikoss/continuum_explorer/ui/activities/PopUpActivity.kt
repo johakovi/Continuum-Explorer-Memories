@@ -28,6 +28,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.core.view.WindowCompat
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.ui.layout.Layout
@@ -142,8 +145,7 @@ class PopUpActivity : ComponentActivity() {
                 }
 
                 val context = LocalContext.current
-                val configuration = LocalConfiguration.current
-                val isWindowed = (context as? Activity)?.isInMultiWindowMode == true || configuration.screenWidthDp < 500
+                val isWindowed = try { (context as? Activity)?.isInMultiWindowMode == true } catch (_: Exception) { false }
 
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -159,9 +161,9 @@ class PopUpActivity : ComponentActivity() {
                                 Modifier.fillMaxSize()
                             } else {
                                 Modifier
-                                    .widthIn(min = 320.dp, max = 480.dp)
+                                    .widthIn(min = 280.dp, max = 480.dp)
                                     .fillMaxWidth(0.9f)
-                                    .padding(vertical = 24.dp)
+                                    .padding(horizontal = 16.dp, vertical = 24.dp)
                                     .shadow(12.dp, MaterialTheme.shapes.medium)
                             },
                             shape = if (isWindowed) androidx.compose.ui.graphics.RectangleShape else MaterialTheme.shapes.medium,
