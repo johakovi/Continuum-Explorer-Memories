@@ -2,7 +2,7 @@
 <project version="4">
   <component name="deploymentTargetSelector">
     <selectionStates>
-      <SelectionState runConfigName="Continuum Explorer Memories">
+      <SelectionState runConfigName="Memories Explorer">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2026-12-05T21:03:19.690951300Z">
           <Target type="DEFAULT_BOOT">
