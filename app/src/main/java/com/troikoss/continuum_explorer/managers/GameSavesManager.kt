@@ -65,6 +65,7 @@ object GamesManager {
         GameSaveInfo("ARMSX2", "Android/data/com.armsx2/files"),
         GameSaveInfo("ARMSX1", "Android/data/com.nanodata.armsx/files"),
         GameSaveInfo("ARMSX3", "Android/data/com.armsx3/files")
+        GameSaveInfo("Horn", "Android/data/com.phosphorgames.horn/files")
     )
 
     fun hasAnyGame(context: Context): Boolean {
