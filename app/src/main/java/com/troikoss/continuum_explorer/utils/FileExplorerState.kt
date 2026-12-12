@@ -1001,6 +1001,34 @@ class FileExplorerState(
                     val key2 = f2.fileRef?.parentFile?.name ?: f2.name
                     (meta[key1]?.deletedFrom ?: "").compareTo(meta[key2]?.deletedFrom ?: "")
                 }
+                FileColumnType.MUSIC_TITLE -> {
+                    val meta1 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f1.providerId)
+                    val meta2 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f2.providerId)
+                    val t1 = meta1?.title ?: f1.name
+                    val t2 = meta2?.title ?: f2.name
+                    t1.lowercase().compareTo(t2.lowercase())
+                }
+                FileColumnType.MUSIC_ARTIST -> {
+                    val meta1 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f1.providerId)
+                    val meta2 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f2.providerId)
+                    val a1 = meta1?.artist ?: ""
+                    val a2 = meta2?.artist ?: ""
+                    a1.lowercase().compareTo(a2.lowercase())
+                }
+                FileColumnType.MUSIC_ALBUM -> {
+                    val meta1 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f1.providerId)
+                    val meta2 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f2.providerId)
+                    val al1 = meta1?.album ?: ""
+                    val al2 = meta2?.album ?: ""
+                    al1.lowercase().compareTo(al2.lowercase())
+                }
+                FileColumnType.MUSIC_PUBLISHED -> {
+                    val meta1 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f1.providerId)
+                    val meta2 = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(f2.providerId)
+                    val p1 = meta1?.published ?: ""
+                    val p2 = meta2?.published ?: ""
+                    p1.compareTo(p2)
+                }
             }
             if (params.order == SortOrder.Ascending) result else -result
         }

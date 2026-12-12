@@ -62,6 +62,19 @@
     <string name="prop_loading_metadata">메타데이터 로딩 중…</string>
     <string name="prop_total_size">전체 크기:</string>
     <string name="prop_bytes">바이트</string>
+    <string name="menu_by_song_name">노래 제목순</string>
+    <string name="menu_by_artist_name">아티스트순</string>
+    <string name="menu_by_album_name">앨범순</string>
+    <string name="menu_by_publish_date">발매일순</string>
+    <string name="prop_title">제목:</string>
+    <string name="prop_artist">아티스트:</string>
+    <string name="prop_album">앨범:</string>
+    <string name="prop_published">발매일:</string>
+    <string name="prop_track">트랙:</string>
+    <string name="prop_genre">장르:</string>
+    <string name="prop_composer">작곡가:</string>
+    <string name="prop_bitrate">비트레이트:</string>
+    <string name="album_art">앨범 커버</string>
     <string name="details_item_count_singular">항목 1개</string>
     <string name="details_item_count_plural">항목 %1$d개</string>
     <string name="details_date_modified">수정한 날짜: %1$s</string>
@@ -646,4 +659,14 @@
     <string name="menu_remove_from_favourites">즐겨찾기에서 제거</string>
     <string name="msg_removed_from_playlist">재생 목록에서 제거됨</string>
     <string name="msg_removed_from_favourites">즐겨찾기에서 제거됨</string>
+
+    <string name="settings_backup_restore">백업 및 복원</string>
+    <string name="settings_export">설정 내보내기 (.zip)</string>
+    <string name="settings_export_desc">기본 설정, 테마 및 네트워크 스토리지를 .zip 파일로 내보냅니다</string>
+    <string name="settings_import">설정 가져오기 (.zip)</string>
+    <string name="settings_import_desc">.zip 파일에서 기본 설정, 테마 및 네트워크 스토리지를 가져옵니다</string>
+    <string name="msg_settings_exported">설정을 성공적으로 내보냈습니다</string>
+    <string name="msg_settings_export_failed">설정 내보내기 실패</string>
+    <string name="msg_settings_imported">설정을 성공적으로 가져왔습니다</string>
+    <string name="msg_settings_import_failed">설정 가져오기 실패</string>
 </resources>

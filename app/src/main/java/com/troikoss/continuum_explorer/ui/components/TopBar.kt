@@ -966,42 +966,75 @@ fun TopBar(
                             )
                             HorizontalDivider()
 
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_details)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.ListAlt, null) },
-                                trailingIcon = { if (appState.activeViewMode == ViewMode.DETAILS) { Icon(Icons.Default.Done, null) } },
-                                onClick = {
-                                    appState.folderConfigs.updateViewMode(ViewMode.DETAILS, appState.getCurrentStorageKey())
-                                    optionsMenuExpanded = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_grid)) },
-                                leadingIcon = { Icon(Icons.Default.ViewModule, null) },
-                                trailingIcon = { if (appState.activeViewMode == ViewMode.GRID) { Icon(Icons.Default.Done, null) } },
-                                onClick = {
-                                    appState.folderConfigs.updateViewMode(ViewMode.GRID, appState.getCurrentStorageKey())
-                                    optionsMenuExpanded = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_gallery)) },
-                                leadingIcon = { Icon(Icons.Default.PhotoLibrary, null) },
-                                trailingIcon = { if (appState.activeViewMode == ViewMode.GALLERY) { Icon(Icons.Default.Done, null) } },
-                                onClick = {
-                                    appState.folderConfigs.updateViewMode(ViewMode.GALLERY, appState.getCurrentStorageKey())
-                                    optionsMenuExpanded = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_content)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
-                                trailingIcon = { if (appState.activeViewMode == ViewMode.CONTENT) { Icon(Icons.Default.Done, null) } },
-                                onClick = {
-                                    appState.folderConfigs.updateViewMode(ViewMode.CONTENT, appState.getCurrentStorageKey())
-                                    optionsMenuExpanded = false
-                                }
-                            )
+                            val storageKey = appState.getCurrentStorageKey() ?: ""
+                            val isMusic = appState.libraryItem == LibraryItem.Music || storageKey.startsWith("virtual://music") || storageKey.startsWith("virtual://playlist")
+
+                            if (isMusic) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_gallery)) },
+                                    leadingIcon = { Icon(Icons.Default.PhotoLibrary, null) },
+                                    trailingIcon = { if (appState.activeViewMode == ViewMode.GALLERY) { Icon(Icons.Default.Done, null) } },
+                                    onClick = {
+                                        appState.folderConfigs.updateViewMode(ViewMode.GALLERY, appState.getCurrentStorageKey())
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_grid)) },
+                                    leadingIcon = { Icon(Icons.Default.ViewModule, null) },
+                                    trailingIcon = { if (appState.activeViewMode == ViewMode.GRID) { Icon(Icons.Default.Done, null) } },
+                                    onClick = {
+                                        appState.folderConfigs.updateViewMode(ViewMode.GRID, appState.getCurrentStorageKey())
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_music)) },
+                                    leadingIcon = { Icon(Icons.Default.MusicNote, null) },
+                                    trailingIcon = { if (appState.activeViewMode == ViewMode.MUSIC) { Icon(Icons.Default.Done, null) } },
+                                    onClick = {
+                                        appState.folderConfigs.updateViewMode(ViewMode.MUSIC, appState.getCurrentStorageKey())
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                            } else {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_details)) },
+                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.ListAlt, null) },
+                                    trailingIcon = { if (appState.activeViewMode == ViewMode.DETAILS) { Icon(Icons.Default.Done, null) } },
+                                    onClick = {
+                                        appState.folderConfigs.updateViewMode(ViewMode.DETAILS, appState.getCurrentStorageKey())
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_grid)) },
+                                    leadingIcon = { Icon(Icons.Default.ViewModule, null) },
+                                    trailingIcon = { if (appState.activeViewMode == ViewMode.GRID) { Icon(Icons.Default.Done, null) } },
+                                    onClick = {
+                                        appState.folderConfigs.updateViewMode(ViewMode.GRID, appState.getCurrentStorageKey())
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_gallery)) },
+                                    leadingIcon = { Icon(Icons.Default.PhotoLibrary, null) },
+                                    trailingIcon = { if (appState.activeViewMode == ViewMode.GALLERY) { Icon(Icons.Default.Done, null) } },
+                                    onClick = {
+                                        appState.folderConfigs.updateViewMode(ViewMode.GALLERY, appState.getCurrentStorageKey())
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_content)) },
+                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
+                                    trailingIcon = { if (appState.activeViewMode == ViewMode.CONTENT) { Icon(Icons.Default.Done, null) } },
+                                    onClick = {
+                                        appState.folderConfigs.updateViewMode(ViewMode.CONTENT, appState.getCurrentStorageKey())
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                            }
 
                             HorizontalDivider()
 
@@ -1029,61 +1062,103 @@ fun TopBar(
                             )
                             HorizontalDivider()
 
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_by_name)) },
-                                leadingIcon = { Icon(Icons.Default.TextFormat, null) },
-                                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.NAME) },
-                                onClick = {
-                                    appState.folderConfigs.toggleSort(FileColumnType.NAME, appState.getCurrentStorageKey()) { appState.refresh() }
-                                    optionsMenuExpanded = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_by_date)) },
-                                leadingIcon = { Icon(Icons.Default.DateRange, null) },
-                                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DATE) },
-                                onClick = {
-                                    appState.folderConfigs.toggleSort(FileColumnType.DATE, appState.getCurrentStorageKey()) { appState.refresh() }
-                                    optionsMenuExpanded = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_by_type)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
-                                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.TYPE) },
-                                onClick = {
-                                    appState.folderConfigs.toggleSort(FileColumnType.TYPE, appState.getCurrentStorageKey()) { appState.refresh() }
-                                    optionsMenuExpanded = false
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.menu_by_size)) },
-                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
-                                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.SIZE) },
-                                onClick = {
-                                    appState.folderConfigs.toggleSort(FileColumnType.SIZE, appState.getCurrentStorageKey()) { appState.refresh() }
-                                    optionsMenuExpanded = false
-                                }
-                            )
-                            if (isInRecycleBin) {
+                            val storageKey = appState.getCurrentStorageKey() ?: ""
+                            val isMusic = appState.libraryItem == LibraryItem.Music || storageKey.startsWith("virtual://music") || storageKey.startsWith("virtual://playlist")
+
+                            if (isMusic) {
                                 DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.menu_by_date_deleted)) },
+                                    text = { Text(stringResource(R.string.menu_by_song_name)) },
+                                    leadingIcon = { Icon(Icons.Default.TextFormat, null) },
+                                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.MUSIC_TITLE) },
+                                    onClick = {
+                                        appState.folderConfigs.toggleSort(FileColumnType.MUSIC_TITLE, storageKey) { appState.refresh() }
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_by_artist_name)) },
+                                    leadingIcon = { Icon(Icons.Default.MusicNote, null) },
+                                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.MUSIC_ARTIST) },
+                                    onClick = {
+                                        appState.folderConfigs.toggleSort(FileColumnType.MUSIC_ARTIST, storageKey) { appState.refresh() }
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_by_album_name)) },
+                                    leadingIcon = { Icon(Icons.Default.Folder, null) },
+                                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.MUSIC_ALBUM) },
+                                    onClick = {
+                                        appState.folderConfigs.toggleSort(FileColumnType.MUSIC_ALBUM, storageKey) { appState.refresh() }
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_by_publish_date)) },
                                     leadingIcon = { Icon(Icons.Default.DateRange, null) },
-                                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DATE_DELETED) },
+                                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.MUSIC_PUBLISHED) },
                                     onClick = {
-                                        appState.folderConfigs.toggleSort(FileColumnType.DATE_DELETED, appState.getCurrentStorageKey()) { appState.refresh() }
+                                        appState.folderConfigs.toggleSort(FileColumnType.MUSIC_PUBLISHED, storageKey) { appState.refresh() }
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                            } else {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_by_name)) },
+                                    leadingIcon = { Icon(Icons.Default.TextFormat, null) },
+                                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.NAME) },
+                                    onClick = {
+                                        appState.folderConfigs.toggleSort(FileColumnType.NAME, appState.getCurrentStorageKey()) { appState.refresh() }
                                         optionsMenuExpanded = false
                                     }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.menu_by_location)) },
-                                    leadingIcon = { Icon(Icons.Default.LocationOn, null) },
-                                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DELETED_FROM) },
+                                    text = { Text(stringResource(R.string.menu_by_date)) },
+                                    leadingIcon = { Icon(Icons.Default.DateRange, null) },
+                                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DATE) },
                                     onClick = {
-                                        appState.folderConfigs.toggleSort(FileColumnType.DELETED_FROM, appState.getCurrentStorageKey()) { appState.refresh() }
+                                        appState.folderConfigs.toggleSort(FileColumnType.DATE, appState.getCurrentStorageKey()) { appState.refresh() }
                                         optionsMenuExpanded = false
                                     }
                                 )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_by_type)) },
+                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
+                                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.TYPE) },
+                                    onClick = {
+                                        appState.folderConfigs.toggleSort(FileColumnType.TYPE, appState.getCurrentStorageKey()) { appState.refresh() }
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_by_size)) },
+                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
+                                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.SIZE) },
+                                    onClick = {
+                                        appState.folderConfigs.toggleSort(FileColumnType.SIZE, appState.getCurrentStorageKey()) { appState.refresh() }
+                                        optionsMenuExpanded = false
+                                    }
+                                )
+                                if (isInRecycleBin) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_by_date_deleted)) },
+                                        leadingIcon = { Icon(Icons.Default.DateRange, null) },
+                                        trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DATE_DELETED) },
+                                        onClick = {
+                                            appState.folderConfigs.toggleSort(FileColumnType.DATE_DELETED, appState.getCurrentStorageKey()) { appState.refresh() }
+                                            optionsMenuExpanded = false
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_by_location)) },
+                                        leadingIcon = { Icon(Icons.Default.LocationOn, null) },
+                                        trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DELETED_FROM) },
+                                        onClick = {
+                                            appState.folderConfigs.toggleSort(FileColumnType.DELETED_FROM, appState.getCurrentStorageKey()) { appState.refresh() }
+                                            optionsMenuExpanded = false
+                                        }
+                                    )
+                                }
                             }
                         }
                         "TOOLS" -> {

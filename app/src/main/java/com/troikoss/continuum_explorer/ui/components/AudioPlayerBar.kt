@@ -313,6 +313,18 @@ fun AudioPlayerBar(appState: FileExplorerState, modifier: Modifier = Modifier) {
                                                 },
                                                 leadingIcon = { Icon(Icons.Default.Sync, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                                             )
+
+                                            val trackToInspect = currentTrack
+                                            if (trackToInspect != null) {
+                                                DropdownMenuItem(
+                                                    text = { Text(stringResource(R.string.menu_properties), color = MaterialTheme.colorScheme.onSurface) },
+                                                    onClick = {
+                                                        showMusicManagerMenu = false
+                                                        appState.showProperties(listOf(trackToInspect))
+                                                    },
+                                                    leadingIcon = { Icon(Icons.Default.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                                )
+                                            }
                                         }
                                     }
 
@@ -400,6 +412,14 @@ fun AudioPlayerBar(appState: FileExplorerState, modifier: Modifier = Modifier) {
                                                             contentDescription = stringResource(R.string.menu_favourite),
                                                             tint = if (isFavourite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                                             modifier = Modifier.size(24.dp)
+                                                        )
+                                                    }
+                                                    IconButton(onClick = { appState.showProperties(listOf(file)) }) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.Info,
+                                                            contentDescription = stringResource(R.string.menu_properties),
+                                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            modifier = Modifier.size(22.dp)
                                                         )
                                                     }
                                                 }

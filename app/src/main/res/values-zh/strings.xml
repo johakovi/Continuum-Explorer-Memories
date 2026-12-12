@@ -62,6 +62,19 @@
     <string name="prop_loading_metadata">正在加载元数据…</string>
     <string name="prop_total_size">总大小:</string>
     <string name="prop_bytes">字节</string>
+    <string name="menu_by_song_name">按歌曲名</string>
+    <string name="menu_by_artist_name">按艺术家</string>
+    <string name="menu_by_album_name">按专辑</string>
+    <string name="menu_by_publish_date">按发布日期</string>
+    <string name="prop_title">标题:</string>
+    <string name="prop_artist">艺术家:</string>
+    <string name="prop_album">专辑:</string>
+    <string name="prop_published">发布日期:</string>
+    <string name="prop_track">音轨:</string>
+    <string name="prop_genre">流派:</string>
+    <string name="prop_composer">作曲者:</string>
+    <string name="prop_bitrate">比特率:</string>
+    <string name="album_art">专辑封面</string>
     <string name="details_item_count_singular">1 个项目</string>
     <string name="details_item_count_plural">%1$d 个项目</string>
     <string name="details_date_modified">修改时间: %1$s</string>
@@ -647,4 +660,14 @@
     <string name="menu_remove_from_favourites">从收藏夹中移除</string>
     <string name="msg_removed_from_playlist">已从播放列表中移除</string>
     <string name="msg_removed_from_favourites">已从收藏夹中移除</string>
+
+    <string name="settings_backup_restore">备份与恢复</string>
+    <string name="settings_export">导出设置 (.zip)</string>
+    <string name="settings_export_desc">将偏好设置、主题和网络存储导出为 .zip 文件</string>
+    <string name="settings_import">导入设置 (.zip)</string>
+    <string name="settings_import_desc">从 .zip 文件导入偏好设置、主题和网络存储</string>
+    <string name="msg_settings_exported">设置导出成功</string>
+    <string name="msg_settings_export_failed">导出设置失败</string>
+    <string name="msg_settings_imported">设置导入成功</string>
+    <string name="msg_settings_import_failed">导入设置失败</string>
 </resources>

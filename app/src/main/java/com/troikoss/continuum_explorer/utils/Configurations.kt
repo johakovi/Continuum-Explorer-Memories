@@ -124,11 +124,16 @@ class FolderConfigurations(private val context: Context) {
 
     fun resolveViewMode(key: String?, libraryItem: LibraryItem) {
         val prefs = context.getSharedPreferences("folder_view_modes", Context.MODE_PRIVATE)
+        val isMusic = libraryItem == LibraryItem.Music || key?.startsWith("virtual://music") == true || key?.startsWith("virtual://playlist") == true
         if (key != null) {
             val saved = prefs.getString(key, null)
             if (saved != null) {
                 try {
-                    updateViewMode(ViewMode.valueOf(saved), null)
+                    var mode = ViewMode.valueOf(saved)
+                    if (isMusic && (mode == ViewMode.DETAILS || mode == ViewMode.CONTENT)) {
+                        mode = ViewMode.MUSIC
+                    }
+                    updateViewMode(mode, null)
                     return
                 } catch (_: Exception) {}
             }
@@ -138,7 +143,7 @@ class FolderConfigurations(private val context: Context) {
             libraryItem == LibraryItem.NetworkStorages -> ViewMode.GRID
             key == "virtual://music" -> ViewMode.GRID
             key == "virtual://network_storages" -> ViewMode.GRID
-            libraryItem == LibraryItem.Music -> {
+            isMusic -> {
                 if (key == "virtual://music/albums") ViewMode.GALLERY else ViewMode.MUSIC
             }
             else -> SettingsManager.defaultViewMode.value
@@ -197,10 +202,12 @@ class FolderConfigurations(private val context: Context) {
             key.lowercase().endsWith(".m3u8") ||
             key.lowercase().endsWith(".wpl")
         )
+        val isMusicKey = key != null && (key.startsWith("virtual://music") || key.startsWith("virtual://playlist"))
         val default = when {
             key == "virtual://recent" -> SortParams(FileColumnType.DATE, SortOrder.Descending)
             key == "virtual://recycle_bin" -> SortParams(FileColumnType.DATE_DELETED, SortOrder.Descending)
             isPlaylistKey -> SortParams(FileColumnType.DATE, SortOrder.Ascending)
+            isMusicKey -> SortParams(FileColumnType.MUSIC_TITLE, SortOrder.Ascending)
             else -> SortParams(FileColumnType.NAME, SortOrder.Ascending)
         }
         updateSortParams(default, null)

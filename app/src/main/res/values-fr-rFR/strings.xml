@@ -62,6 +62,19 @@
     <string name="prop_loading_metadata">Chargement des métadonnées…</string>
     <string name="prop_total_size">Taille totale :</string>
     <string name="prop_bytes">octets</string>
+    <string name="menu_by_song_name">Par nom de chanson</string>
+    <string name="menu_by_artist_name">Par artiste</string>
+    <string name="menu_by_album_name">Par album</string>
+    <string name="menu_by_publish_date">Par date de publication</string>
+    <string name="prop_title">Titre :</string>
+    <string name="prop_artist">Artiste :</string>
+    <string name="prop_album">Album :</string>
+    <string name="prop_published">Publié :</string>
+    <string name="prop_track">Piste :</string>
+    <string name="prop_genre">Genre :</string>
+    <string name="prop_composer">Compositeur :</string>
+    <string name="prop_bitrate">Débit :</string>
+    <string name="album_art">Pochette d\'album</string>
     <string name="details_item_count_singular">1 élément</string>
     <string name="details_item_count_plural">%1$d éléments</string>
     <string name="details_date_modified">Date de modification : %1$s</string>
@@ -646,4 +659,14 @@
     <string name="menu_remove_from_favourites">Retirer des favoris</string>
     <string name="msg_removed_from_playlist">Retiré de la liste de lecture</string>
     <string name="msg_removed_from_favourites">Retiré des favoris</string>
+
+    <string name="settings_backup_restore">Sauvegarde et restauration</string>
+    <string name="settings_export">Exporter les paramètres (.zip)</string>
+    <string name="settings_export_desc">Exporter les préférences, thèmes et stockages réseau vers un fichier .zip</string>
+    <string name="settings_import">Importer les paramètres (.zip)</string>
+    <string name="settings_import_desc">Importer les préférences, thèmes et stockages réseau depuis un fichier .zip</string>
+    <string name="msg_settings_exported">Paramètres exportés avec succès</string>
+    <string name="msg_settings_export_failed">Échec de l\'exportation des paramètres</string>
+    <string name="msg_settings_imported">Paramètres importés avec succès</string>
+    <string name="msg_settings_import_failed">Échec de l\'importation des paramètres</string>
 </resources>

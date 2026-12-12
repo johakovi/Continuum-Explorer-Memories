@@ -62,6 +62,19 @@
     <string name="prop_loading_metadata">Загрузка метаданных…</string>
     <string name="prop_total_size">Общий размер:</string>
     <string name="prop_bytes">байт</string>
+    <string name="menu_by_song_name">По названию песни</string>
+    <string name="menu_by_artist_name">По исполнителю</string>
+    <string name="menu_by_album_name">По альбому</string>
+    <string name="menu_by_publish_date">По дате выпуска</string>
+    <string name="prop_title">Название:</string>
+    <string name="prop_artist">Исполнитель:</string>
+    <string name="prop_album">Альбом:</string>
+    <string name="prop_published">Дата выпуска:</string>
+    <string name="prop_track">Трек:</string>
+    <string name="prop_genre">Жанр:</string>
+    <string name="prop_composer">Композитор:</string>
+    <string name="prop_bitrate">Битрейт:</string>
+    <string name="album_art">Обложка альбома</string>
     <string name="details_item_count_singular">1 элемент</string>
     <string name="details_item_count_plural">Элементов: %1$d</string>
     <string name="details_date_modified">Дата изменения: %1$s</string>
@@ -646,4 +659,14 @@
     <string name="menu_remove_from_favourites">Удалить из избранного</string>
     <string name="msg_removed_from_playlist">Удалено из плейлиста</string>
     <string name="msg_removed_from_favourites">Удалено из избранного</string>
+
+    <string name="settings_backup_restore">Резервное копирование и восстановление</string>
+    <string name="settings_export">Экспорт настроек (.zip)</string>
+    <string name="settings_export_desc">Экспорт настроек, тем и сетевых хранилищ в файл .zip</string>
+    <string name="settings_import">Импорт настроек (.zip)</string>
+    <string name="settings_import_desc">Импорт настроек, тем и сетевых хранилищ из файла .zip</string>
+    <string name="msg_settings_exported">Настройки успешно экспортированы</string>
+    <string name="msg_settings_export_failed">Не удалось экспортировать настройки</string>
+    <string name="msg_settings_imported">Настройки успешно импортированы</string>
+    <string name="msg_settings_import_failed">Не удалось импортировать настройки</string>
 </resources>

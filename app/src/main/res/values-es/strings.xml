@@ -62,6 +62,19 @@
     <string name="prop_loading_metadata">Cargando metadatos…</string>
     <string name="prop_total_size">Tamaño total:</string>
     <string name="prop_bytes">bytes</string>
+    <string name="menu_by_song_name">Por nombre de canción</string>
+    <string name="menu_by_artist_name">Por artista</string>
+    <string name="menu_by_album_name">Por álbum</string>
+    <string name="menu_by_publish_date">Por fecha de publicación</string>
+    <string name="prop_title">Título:</string>
+    <string name="prop_artist">Artista:</string>
+    <string name="prop_album">Álbum:</string>
+    <string name="prop_published">Publicado:</string>
+    <string name="prop_track">Pista:</string>
+    <string name="prop_genre">Género:</string>
+    <string name="prop_composer">Compositor:</string>
+    <string name="prop_bitrate">Tasa de bits:</string>
+    <string name="album_art">Portada del álbum</string>
     <string name="details_item_count_singular">1 elemento</string>
     <string name="details_item_count_plural">%1$d elementos</string>
     <string name="details_date_modified">Fecha de modificación: %1$s</string>
@@ -647,4 +660,14 @@
     <string name="menu_remove_from_favourites">Eliminar de favoritos</string>
     <string name="msg_removed_from_playlist">Eliminado de la lista de reproducción</string>
     <string name="msg_removed_from_favourites">Eliminado de favoritos</string>
+
+    <string name="settings_backup_restore">Copia de seguridad y restauración</string>
+    <string name="settings_export">Exportar ajustes (.zip)</string>
+    <string name="settings_export_desc">Exportar preferencias, temas y almacenamiento de red a un archivo .zip</string>
+    <string name="settings_import">Importar ajustes (.zip)</string>
+    <string name="settings_import_desc">Importar preferencias, temas y almacenamiento de red desde un archivo .zip</string>
+    <string name="msg_settings_exported">Ajustes exportados con éxito</string>
+    <string name="msg_settings_export_failed">Error al exportar los ajustes</string>
+    <string name="msg_settings_imported">Ajustes importados con éxito</string>
+    <string name="msg_settings_import_failed">Error al importar los ajustes</string>
 </resources>

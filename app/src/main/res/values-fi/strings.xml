@@ -62,6 +62,19 @@
     <string name="prop_loading_metadata">Ladataan metadataa…</string>
     <string name="prop_total_size">Koko yhteensä:</string>
     <string name="prop_bytes">Tavuja</string>
+    <string name="menu_by_song_name">Kappaleen nimen mukaan</string>
+    <string name="menu_by_artist_name">Esittäjän mukaan</string>
+    <string name="menu_by_album_name">Albumin mukaan</string>
+    <string name="menu_by_publish_date">Julkaisupäivän mukaan</string>
+    <string name="prop_title">Nimi:</string>
+    <string name="prop_artist">Esittäjä:</string>
+    <string name="prop_album">Albumi:</string>
+    <string name="prop_published">Julkaistu:</string>
+    <string name="prop_track">Raita:</string>
+    <string name="prop_genre">Tyylilaji:</string>
+    <string name="prop_composer">Säveltäjä:</string>
+    <string name="prop_bitrate">Bittinopeus:</string>
+    <string name="album_art">Albumin kansi</string>
     <string name="details_item_count_singular">1 tiedosto</string>
     <string name="details_item_count_plural">%1$d tiedostoja</string>
     <string name="details_date_modified">Muokkauksen aika: %1$s</string>
@@ -647,4 +660,14 @@
     <string name="menu_remove_from_favourites">Poista suosikeista</string>
     <string name="msg_removed_from_playlist">Poistettu soittolistasta</string>
     <string name="msg_removed_from_favourites">Poistettu suosikeista</string>
+
+    <string name="settings_backup_restore">Varmuuskopiointi ja palautus</string>
+    <string name="settings_export">Vie asetukset (.zip)</string>
+    <string name="settings_export_desc">Vie asetukset, teemat ja verkkotallennustilat .zip-tiedostoon</string>
+    <string name="settings_import">Tuo asetukset (.zip)</string>
+    <string name="settings_import_desc">Tuo asetukset, teemat ja verkkotallennustilat .zip-tiedostosta</string>
+    <string name="msg_settings_exported">Asetukset viety onnistuneesti</string>
+    <string name="msg_settings_export_failed">Asetusten vienti epäonnistui</string>
+    <string name="msg_settings_imported">Asetukset tuotu onnistuneesti</string>
+    <string name="msg_settings_import_failed">Asetusten tuonti epäonnistui</string>
 </resources>

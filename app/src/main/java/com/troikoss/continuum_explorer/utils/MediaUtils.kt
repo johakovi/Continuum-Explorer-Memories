@@ -200,6 +200,7 @@ fun getSiblingFiles(context: Context, uriString: String, extensions: Set<String>
                     FileColumnType.SIZE -> filtered.sortedBy { it.length() }
                     FileColumnType.TYPE -> filtered.sortedBy { it.extension.lowercase() }
                     FileColumnType.DELETED_FROM -> filtered.sortedBy { it.name.lowercase() }
+                    FileColumnType.MUSIC_TITLE, FileColumnType.MUSIC_ARTIST, FileColumnType.MUSIC_ALBUM, FileColumnType.MUSIC_PUBLISHED -> filtered.sortedBy { it.name.lowercase() }
                 }
                 val ordered = if (sortOrder == SortOrder.Descending) sorted.reversed() else sorted
                 return ordered.map { Uri.fromFile(it).toString() }

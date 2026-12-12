@@ -62,6 +62,19 @@
     <string name="prop_loading_metadata">Metadaten werden geladen…</string>
     <string name="prop_total_size">Gesamtgröße:</string>
     <string name="prop_bytes">Bytes</string>
+    <string name="menu_by_song_name">Nach Songname</string>
+    <string name="menu_by_artist_name">Nach Künstler</string>
+    <string name="menu_by_album_name">Nach Album</string>
+    <string name="menu_by_publish_date">Nach Veröffentlichungsdatum</string>
+    <string name="prop_title">Titel:</string>
+    <string name="prop_artist">Künstler:</string>
+    <string name="prop_album">Album:</string>
+    <string name="prop_published">Veröffentlicht:</string>
+    <string name="prop_track">Titel-Nr.:</string>
+    <string name="prop_genre">Genre:</string>
+    <string name="prop_composer">Komponist:</string>
+    <string name="prop_bitrate">Bitrate:</string>
+    <string name="album_art">Album-Cover</string>
     <string name="details_item_count_singular">1 Element</string>
     <string name="details_item_count_plural">%1$d Elemente</string>
     <string name="details_date_modified">Änderungsdatum: %1$s</string>
@@ -647,4 +660,14 @@
     <string name="menu_remove_from_favourites">Aus Favoriten entfernen</string>
     <string name="msg_removed_from_playlist">Aus Playlist entfernt</string>
     <string name="msg_removed_from_favourites">Aus Favoriten entfernt</string>
+
+    <string name="settings_backup_restore">Sicherung &amp; Wiederherstellung</string>
+    <string name="settings_export">Einstellungen exportieren (.zip)</string>
+    <string name="settings_export_desc">Einstellungen, Themes und Netzwerk-Speicher in eine .zip-Datei exportieren</string>
+    <string name="settings_import">Einstellungen importieren (.zip)</string>
+    <string name="settings_import_desc">Einstellungen, Themes und Netzwerk-Speicher aus einer .zip-Datei importieren</string>
+    <string name="msg_settings_exported">Einstellungen erfolgreich exportiert</string>
+    <string name="msg_settings_export_failed">Fehler beim Exportieren der Einstellungen</string>
+    <string name="msg_settings_imported">Einstellungen erfolgreich importiert</string>
+    <string name="msg_settings_import_failed">Fehler beim Importieren der Einstellungen</string>
 </resources>

@@ -45,9 +45,21 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import java.io.File
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FormatPaint
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Storage
+import com.troikoss.continuum_explorer.managers.UniversalMediaDataSource
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
@@ -156,12 +168,15 @@ class PopUpActivity : ComponentActivity() {
                         enter = scaleIn(initialScale = 0.9f, animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)) + fadeIn(animationSpec = tween(300)),
                         exit = scaleOut(targetScale = 0.9f) + fadeOut()
                     ) {
+                        val popupTypeState by FileOperationsManager.popupType
+                        val maxPopUpWidth = if (popupTypeState == PopupType.PROPERTIES) 580.dp else 480.dp
+
                         Surface(
                             modifier = if (isWindowed) {
                                 Modifier.fillMaxSize()
                             } else {
                                 Modifier
-                                    .widthIn(min = 280.dp, max = 480.dp)
+                                    .widthIn(min = 280.dp, max = maxPopUpWidth)
                                     .fillMaxWidth(0.9f)
                                     .padding(horizontal = 16.dp, vertical = 24.dp)
                                     .shadow(12.dp, MaterialTheme.shapes.medium)
@@ -501,6 +516,283 @@ fun UnresponsiveServerContent(onClose: () -> Unit) {
     }
 }
 
+data class MusicFileMetadata(
+    val title: String? = null,
+    val artist: String? = null,
+    val album: String? = null,
+    val published: String? = null,
+    val track: String? = null,
+    val genre: String? = null,
+    val composer: String? = null,
+    val duration: String? = null,
+    val bitrate: String? = null,
+    val albumArtBitmap: ImageBitmap? = null,
+    val albumArtPath: String? = null
+)
+
+private fun isAudioFileName(fileName: String): Boolean {
+    val ext = fileName.substringAfterLast('.', "").lowercase()
+    return ext in setOf("mp3", "m4a", "ogg", "wav", "flac", "aac", "opus", "wma", "aiff", "ape", "alac")
+}
+
+private fun formatDurationMs(ms: Long): String {
+    val totalSeconds = ms / 1000
+    val seconds = totalSeconds % 60
+    val minutes = (totalSeconds / 60) % 60
+    val hours = totalSeconds / 3600
+    return if (hours > 0) {
+        String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+    } else {
+        String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
+    }
+}
+
+private suspend fun loadMusicFileMetadata(context: Context, file: UniversalFile): MusicFileMetadata? = withContext(Dispatchers.IO) {
+    val retriever = MediaMetadataRetriever()
+    try {
+        val fileRef = file.fileRef
+        val docRef = file.documentFileRef
+        if (fileRef != null && fileRef.exists()) {
+            retriever.setDataSource(fileRef.absolutePath)
+        } else if (docRef != null) {
+            retriever.setDataSource(context, docRef.uri)
+        } else if (file.providerId.startsWith("content://")) {
+            retriever.setDataSource(context, Uri.parse(file.providerId))
+        } else if (file.providerId.startsWith("/") && File(file.providerId).exists()) {
+            retriever.setDataSource(file.providerId)
+        } else if (file.providerId.startsWith("file://")) {
+            val path = Uri.parse(file.providerId).path ?: file.providerId
+            if (File(path).exists()) retriever.setDataSource(path)
+            else retriever.setDataSource(UniversalMediaDataSource(file.provider, file.providerId, file.length))
+        } else {
+            retriever.setDataSource(UniversalMediaDataSource(file.provider, file.providerId, file.length))
+        }
+
+        val title = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() }
+        val artist = (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)
+            ?: retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST))?.takeIf { it.isNotBlank() }
+        val album = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)?.takeIf { it.isNotBlank() }
+        val published = (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR)
+            ?: retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE))?.takeIf { it.isNotBlank() }
+        val track = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER)?.takeIf { it.isNotBlank() }
+        val genre = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_GENRE)?.takeIf { it.isNotBlank() }
+        val composer = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_COMPOSER)?.takeIf { it.isNotBlank() }
+        val durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+        val durationStr = if (durationMs != null && durationMs > 0) formatDurationMs(durationMs) else null
+        val bitrateRaw = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toIntOrNull()
+        val bitrateStr = if (bitrateRaw != null && bitrateRaw > 0) "${bitrateRaw / 1000} kbps" else null
+
+        var albumArtBitmap: ImageBitmap? = null
+        val embeddedPicture = retriever.embeddedPicture
+        if (embeddedPicture != null && embeddedPicture.isNotEmpty()) {
+            val bmp = BitmapFactory.decodeByteArray(embeddedPicture, 0, embeddedPicture.size)
+            if (bmp != null) {
+                albumArtBitmap = bmp.asImageBitmap()
+            }
+        }
+
+        val cachedSong = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(file.providerId)
+        val cachedCoverPath = if (albumArtBitmap == null) {
+            com.troikoss.continuum_explorer.managers.MusicMetadataManager.getCoverPathForSong(context, file)
+                ?: album?.let { com.troikoss.continuum_explorer.managers.MusicMetadataManager.getCoverPath(it, context) }
+        } else null
+
+        MusicFileMetadata(
+            title = title ?: cachedSong?.title,
+            artist = artist ?: cachedSong?.artist,
+            album = album ?: cachedSong?.album,
+            published = published,
+            duration = durationStr ?: (cachedSong?.duration?.takeIf { it > 0 }?.let { formatDurationMs(it) }),
+            track = track ?: cachedSong?.trackNumber?.toString(),
+            genre = genre,
+            composer = composer,
+            bitrate = bitrateStr,
+            albumArtBitmap = albumArtBitmap,
+            albumArtPath = cachedCoverPath
+        )
+    } catch (e: Exception) {
+        e.printStackTrace()
+        val cachedSong = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getSongMetadata(file.providerId)
+        if (cachedSong != null) {
+            val coverPath = com.troikoss.continuum_explorer.managers.MusicMetadataManager.getCoverPathForSong(context, file)
+                ?: cachedSong.album?.let { com.troikoss.continuum_explorer.managers.MusicMetadataManager.getCoverPath(it, context) }
+            MusicFileMetadata(
+                title = cachedSong.title,
+                artist = cachedSong.artist,
+                album = cachedSong.album,
+                duration = if (cachedSong.duration > 0) formatDurationMs(cachedSong.duration) else null,
+                track = cachedSong.trackNumber?.toString(),
+                albumArtPath = coverPath
+            )
+        } else {
+            null
+        }
+    } finally {
+        try { retriever.release() } catch (_: Exception) {}
+    }
+}
+
+@Composable
+private fun BigAlbumArtView(
+    metadata: MusicFileMetadata?,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.shadow(8.dp, RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+    ) {
+        val bitmap = metadata?.albumArtBitmap
+        val path = metadata?.albumArtPath
+        when {
+            bitmap != null -> {
+                Image(
+                    bitmap = bitmap,
+                    contentDescription = stringResource(R.string.album_art),
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            !path.isNullOrEmpty() && File(path).exists() -> {
+                coil.compose.AsyncImage(
+                    model = File(path),
+                    contentDescription = stringResource(R.string.album_art),
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            else -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.primaryContainer,
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                )
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MusicNote,
+                        contentDescription = stringResource(R.string.album_art),
+                        modifier = Modifier.size(56.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SingleFilePropertiesView(
+    file: UniversalFile,
+    fileType: String,
+    fsType: String,
+    calculatedSize: Long?,
+    calculatedSizeOnDisk: Long?,
+    isCalculatingSize: Boolean,
+    formattedDate: String,
+    deletedAt: Long?,
+    deletedFrom: String?,
+    extraRes: String?,
+    extraDur: String?,
+    isLoadingExtra: Boolean,
+    musicMeta: MusicFileMetadata?,
+    isLoadingMusicMeta: Boolean,
+    context: Context,
+    formatter: SimpleDateFormat,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        val isAudio = fileType == stringResource(R.string.audio) || file.mimeType?.startsWith("audio/") == true || isAudioFileName(file.name)
+
+        if (isAudio) {
+            if (isLoadingMusicMeta) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.prop_loading_metadata), style = MaterialTheme.typography.bodySmall)
+                }
+            } else {
+                val title = musicMeta?.title ?: file.name.substringBeforeLast('.')
+                PropertyRow(stringResource(R.string.prop_title), title)
+                if (musicMeta?.artist != null) PropertyRow(stringResource(R.string.prop_artist), musicMeta.artist)
+                if (musicMeta?.album != null) PropertyRow(stringResource(R.string.prop_album), musicMeta.album)
+                if (musicMeta?.published != null) PropertyRow(stringResource(R.string.prop_published), musicMeta.published)
+                if (musicMeta?.track != null) PropertyRow(stringResource(R.string.prop_track), musicMeta.track)
+                if (musicMeta?.genre != null) PropertyRow(stringResource(R.string.prop_genre), musicMeta.genre)
+                if (musicMeta?.composer != null) PropertyRow(stringResource(R.string.prop_composer), musicMeta.composer)
+                if (musicMeta?.duration != null) PropertyRow(stringResource(R.string.prop_duration), musicMeta.duration)
+                if (musicMeta?.bitrate != null) PropertyRow(stringResource(R.string.prop_bitrate), musicMeta.bitrate)
+            }
+            return@Column
+        }
+
+        PropertyRow(stringResource(R.string.prop_name), file.name)
+        PropertyRow(stringResource(R.string.prop_type), fileType)
+        PropertyRow(stringResource(R.string.prop_filesystem), fsType)
+
+        if (file.isDirectory) {
+            remember(file) { file.fileRef?.listFiles()?.size }?.let { childCount ->
+                PropertyRow(
+                    stringResource(R.string.prop_items),
+                    if (childCount == 1) stringResource(R.string.details_item_count_singular)
+                    else stringResource(R.string.details_item_count_plural, childCount)
+                )
+            }
+        }
+
+        if (isCalculatingSize) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                Text(
+                    text = stringResource(R.string.prop_size),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.width(105.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.calculating), style = MaterialTheme.typography.bodyMedium)
+            }
+        } else {
+            PropertyRow(stringResource(R.string.prop_size), formatSizeWithBytes(context, calculatedSize ?: 0L))
+            PropertyRow(stringResource(R.string.prop_size_on_disk), formatSizeWithBytes(context, calculatedSizeOnDisk ?: 0L))
+        }
+
+        PropertyRow(stringResource(R.string.prop_location), file.absolutePath)
+        PropertyRow(stringResource(R.string.prop_modified), formattedDate)
+        if (deletedAt != null) {
+            PropertyRow(stringResource(R.string.prop_deleted), formatter.format(deletedAt))
+        }
+        if (deletedFrom != null) {
+            PropertyRow(stringResource(R.string.prop_deleted_from), deletedFrom!!)
+        }
+
+        if (isLoadingExtra || extraRes != null || extraDur != null) {
+            if (isLoadingExtra) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.prop_loading_metadata), style = MaterialTheme.typography.bodySmall)
+                }
+            } else {
+                Spacer(modifier = Modifier.height(8.dp))
+                HorizontalDivider()
+                Spacer(modifier = Modifier.height(8.dp))
+                if (extraRes != null) PropertyRow(stringResource(R.string.prop_resolution), extraRes)
+                if (extraDur != null) PropertyRow(stringResource(R.string.prop_duration), extraDur)
+            }
+        }
+    }
+}
+
 @Composable
 fun PropertiesContent(onClose: () -> Unit) {
     val targets = FileOperationsManager.propertiesTargets.value
@@ -540,6 +832,7 @@ fun PropertiesContent(onClose: () -> Unit) {
             val fileType = remember(file) { getFileType(file, context) }
             val fsType = remember(file) { com.troikoss.continuum_explorer.utils.FileSystemUtils.getFilesystemType(file, context) }
             val isExt = remember(file) { com.troikoss.continuum_explorer.utils.FileSystemUtils.isExternalStorage(file, context) }
+            val isAudio = fileType == stringResource(R.string.audio) || file.mimeType?.startsWith("audio/") == true || isAudioFileName(file.name)
 
             LaunchedEffect(file) {
                 isExternalStorage = isExt
@@ -557,6 +850,9 @@ fun PropertiesContent(onClose: () -> Unit) {
             var extraRes by remember { mutableStateOf<String?>(null) }
             var extraDur by remember { mutableStateOf<String?>(null) }
             var isLoadingExtra by remember { mutableStateOf(false) }
+
+            var musicMeta by remember { mutableStateOf<MusicFileMetadata?>(null) }
+            var isLoadingMusicMeta by remember { mutableStateOf(false) }
 
             var deletedAt by remember { mutableStateOf<Long?>(null) }
             var deletedFrom by remember { mutableStateOf<String?>(null) }
@@ -589,95 +885,137 @@ fun PropertiesContent(onClose: () -> Unit) {
                     calculatedSizeOnDisk = ((file.length + 4095L) / 4096L) * 4096L
                 }
 
-            when (fileType) {
-                resources.getString(R.string.image) -> {
-                    isLoadingExtra = true
+                if (isAudio) {
+                    isLoadingMusicMeta = true
                     withContext(Dispatchers.IO) {
-                        val res = getImageResolution(context, file)
+                        val meta = loadMusicFileMetadata(context, file)
                         withContext(Dispatchers.Main) {
-                            extraRes = res
-                            isLoadingExtra = false
+                            musicMeta = meta
+                            isLoadingMusicMeta = false
+                        }
+                    }
+                } else {
+                    when (fileType) {
+                        resources.getString(R.string.image) -> {
+                            isLoadingExtra = true
+                            withContext(Dispatchers.IO) {
+                                val res = getImageResolution(context, file)
+                                withContext(Dispatchers.Main) {
+                                    extraRes = res
+                                    isLoadingExtra = false
+                                }
+                            }
+                        }
+                        resources.getString(R.string.video) -> {
+                            isLoadingExtra = true
+                            withContext(Dispatchers.IO) {
+                                val res = getVideoResolution(context, file)
+                                val duration = getMediaDuration(context, file)
+                                withContext(Dispatchers.Main) {
+                                    extraRes = res
+                                    extraDur = duration
+                                    isLoadingExtra = false
+                                }
+                            }
                         }
                     }
                 }
-                resources.getString(R.string.video) -> {
-                    isLoadingExtra = true
-                    withContext(Dispatchers.IO) {
-                        val res = getVideoResolution(context, file)
-                        val duration = getMediaDuration(context, file)
-                        withContext(Dispatchers.Main) {
-                            extraRes = res
-                            extraDur = duration
-                            isLoadingExtra = false
+            }
+
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val isSlimmerScreen = maxWidth < 460.dp
+
+                if (isAudio) {
+                    if (isSlimmerScreen) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                BigAlbumArtView(
+                                    metadata = musicMeta,
+                                    modifier = Modifier
+                                        .size(170.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                )
+                            }
+
+                            SingleFilePropertiesView(
+                                file = file,
+                                fileType = fileType,
+                                fsType = fsType,
+                                calculatedSize = calculatedSize,
+                                calculatedSizeOnDisk = calculatedSizeOnDisk,
+                                isCalculatingSize = isCalculatingSize,
+                                formattedDate = formattedDate,
+                                deletedAt = deletedAt,
+                                deletedFrom = deletedFrom,
+                                extraRes = extraRes,
+                                extraDur = extraDur,
+                                isLoadingExtra = isLoadingExtra,
+                                musicMeta = musicMeta,
+                                isLoadingMusicMeta = isLoadingMusicMeta,
+                                context = context,
+                                formatter = formatter
+                            )
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                SingleFilePropertiesView(
+                                    file = file,
+                                    fileType = fileType,
+                                    fsType = fsType,
+                                    calculatedSize = calculatedSize,
+                                    calculatedSizeOnDisk = calculatedSizeOnDisk,
+                                    isCalculatingSize = isCalculatingSize,
+                                    formattedDate = formattedDate,
+                                    deletedAt = deletedAt,
+                                    deletedFrom = deletedFrom,
+                                    extraRes = extraRes,
+                                    extraDur = extraDur,
+                                    isLoadingExtra = isLoadingExtra,
+                                    musicMeta = musicMeta,
+                                    isLoadingMusicMeta = isLoadingMusicMeta,
+                                    context = context,
+                                    formatter = formatter
+                                )
+                            }
+
+                            BigAlbumArtView(
+                                metadata = musicMeta,
+                                modifier = Modifier
+                                    .size(160.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                            )
                         }
                     }
-                }
-                resources.getString(R.string.audio) -> {
-                     isLoadingExtra = true
-                     withContext(Dispatchers.IO) {
-                         val duration = getMediaDuration(context, file)
-                         withContext(Dispatchers.Main) {
-                             extraDur = duration
-                             isLoadingExtra = false
-                         }
-                     }
-                }
-            }
-            }
-
-            PropertyRow(stringResource(R.string.prop_name), file.name)
-            PropertyRow(stringResource(R.string.prop_type), fileType)
-            PropertyRow(stringResource(R.string.prop_filesystem), fsType)
-            if (file.isDirectory) {
-                remember(file) { file.fileRef?.listFiles()?.size }?.let { childCount ->
-                    PropertyRow(
-                        stringResource(R.string.prop_items),
-                        if (childCount == 1) stringResource(R.string.details_item_count_singular)
-                        else stringResource(R.string.details_item_count_plural, childCount)
+                } else {
+                    SingleFilePropertiesView(
+                        file = file,
+                        fileType = fileType,
+                        fsType = fsType,
+                        calculatedSize = calculatedSize,
+                        calculatedSizeOnDisk = calculatedSizeOnDisk,
+                        isCalculatingSize = isCalculatingSize,
+                        formattedDate = formattedDate,
+                        deletedAt = deletedAt,
+                        deletedFrom = deletedFrom,
+                        extraRes = extraRes,
+                        extraDur = extraDur,
+                        isLoadingExtra = isLoadingExtra,
+                        musicMeta = musicMeta,
+                        isLoadingMusicMeta = isLoadingMusicMeta,
+                        context = context,
+                        formatter = formatter
                     )
                 }
-            }
-
-            if (isCalculatingSize) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
-                    Text(
-                        text = stringResource(R.string.prop_size),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.width(80.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.calculating), style = MaterialTheme.typography.bodyMedium)
-                }
-            } else {
-                PropertyRow(stringResource(R.string.prop_size), formatSizeWithBytes(context, calculatedSize ?: 0L))
-                PropertyRow(stringResource(R.string.prop_size_on_disk), formatSizeWithBytes(context, calculatedSizeOnDisk ?: 0L))
-            }
-            
-            PropertyRow(stringResource(R.string.prop_location), file.absolutePath)
-            PropertyRow(stringResource(R.string.prop_modified), formattedDate)
-            if (deletedAt != null) {
-                PropertyRow(stringResource(R.string.prop_deleted), formatter.format(deletedAt))
-            }
-            if (deletedFrom != null) {
-                PropertyRow(stringResource(R.string.prop_deleted_from), deletedFrom!!)
-            }
-
-            if (isLoadingExtra) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.prop_loading_metadata), style = MaterialTheme.typography.bodySmall)
-                }
-            } else if (extraRes != null || extraDur != null) {
-                Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider()
-                Spacer(modifier = Modifier.height(8.dp))
-                if (extraRes != null) PropertyRow(stringResource(R.string.prop_resolution), extraRes!!)
-                if (extraDur != null) PropertyRow(stringResource(R.string.prop_duration), extraDur!!)
             }
         } else {
             // Multiple files
@@ -713,7 +1051,7 @@ fun PropertiesContent(onClose: () -> Unit) {
                         text = stringResource(R.string.prop_total_size),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.width(80.dp),
+                        modifier = Modifier.width(105.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
@@ -780,18 +1118,22 @@ fun PropertiesContent(onClose: () -> Unit) {
 @Composable
 fun PropertyRow(label: String, value: String) {
     SelectionContainer {
-        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            verticalAlignment = Alignment.Top
+        ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.width(100.dp),
+                modifier = Modifier.width(105.dp),
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
         }
     }

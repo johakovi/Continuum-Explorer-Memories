@@ -62,6 +62,19 @@
     <string name="prop_loading_metadata">Laddar metadata…</string>
     <string name="prop_total_size">Total storlek:</string>
     <string name="prop_bytes">byte</string>
+    <string name="menu_by_song_name">Efter låtnamn</string>
+    <string name="menu_by_artist_name">Efter artist</string>
+    <string name="menu_by_album_name">Efter album</string>
+    <string name="menu_by_publish_date">Efter publiceringsdatum</string>
+    <string name="prop_title">Titel:</string>
+    <string name="prop_artist">Artist:</string>
+    <string name="prop_album">Album:</string>
+    <string name="prop_published">Publicerad:</string>
+    <string name="prop_track">Spår:</string>
+    <string name="prop_genre">Genre:</string>
+    <string name="prop_composer">Kompositör:</string>
+    <string name="prop_bitrate">Bithastighet:</string>
+    <string name="album_art">Omslag</string>
     <string name="details_item_count_singular">1 objekt</string>
     <string name="details_item_count_plural">%1$d objekt</string>
     <string name="details_date_modified">Ändrad: %1$s</string>
@@ -647,4 +660,14 @@
     <string name="menu_remove_from_favourites">Ta bort från favoriter</string>
     <string name="msg_removed_from_playlist">Borttagen från spellista</string>
     <string name="msg_removed_from_favourites">Borttagen från favoriter</string>
+
+    <string name="settings_backup_restore">Säkerhetskopiering och återställning</string>
+    <string name="settings_export">Exportera inställningar (.zip)</string>
+    <string name="settings_export_desc">Exportera inställningar, teman och nätverkslagring till en .zip-fil</string>
+    <string name="settings_import">Importera inställningar (.zip)</string>
+    <string name="settings_import_desc">Importera inställningar, teman och nätverkslagring från en .zip-fil</string>
+    <string name="msg_settings_exported">Inställningarna exporterades framgångsrikt</string>
+    <string name="msg_settings_export_failed">Det gick inte att exportera inställningar</string>
+    <string name="msg_settings_imported">Inställningarna importerades framgångsrikt</string>
+    <string name="msg_settings_import_failed">Det gick inte att importera inställningar</string>
 </resources>

@@ -29,7 +29,8 @@ data class MusicSongMetadata(
     val providerKind: String? = null,
     val connectionId: String? = null,
     val fileSize: Long = 0L,
-    val fileLastModified: Long = 0L
+    val fileLastModified: Long = 0L,
+    val published: String? = null
 )
 
 data class MusicAlbumMetadata(
@@ -43,7 +44,7 @@ data class MusicAlbumMetadata(
     val connectionId: String? = null
 )
 
-private class UniversalMediaDataSource(
+internal class UniversalMediaDataSource(
     private val provider: StorageProvider,
     private val providerId: String,
     private val size: Long
@@ -238,7 +239,8 @@ object MusicMetadataManager {
                             providerKind = obj.optString("providerKind", null),
                             connectionId = obj.optString("connectionId", null),
                             fileSize = obj.optLong("fileSize", 0L),
-                            fileLastModified = obj.optLong("fileLastModified", 0L)
+                            fileLastModified = obj.optLong("fileLastModified", 0L),
+                            published = obj.optString("published", null)
                         )
                     )
                 }
@@ -288,6 +290,7 @@ object MusicMetadataManager {
                     put("connectionId", song.connectionId ?: JSONObject.NULL)
                     put("fileSize", song.fileSize)
                     put("fileLastModified", song.fileLastModified)
+                    put("published", song.published ?: JSONObject.NULL)
                 }
                 songArray.put(obj)
             }
@@ -459,12 +462,15 @@ object MusicMetadataManager {
                     val album = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM) ?: provider.displayName(parentId)
                     val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: 0L
                     val trackNumber = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER)?.toIntOrNull()
+                    val published = (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR)
+                        ?: retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE))?.takeIf { it.isNotBlank() }
 
                     songList.add(MusicSongMetadata(
                         title = title, artist = artist, album = album, filePath = file.providerId,
                         duration = duration, trackNumber = trackNumber, lastSync = System.currentTimeMillis(),
                         providerKind = kindName, connectionId = connectionId,
-                        fileSize = file.length, fileLastModified = file.lastModified
+                        fileSize = file.length, fileLastModified = file.lastModified,
+                        published = published
                     ))
                     albumsInFolder.getOrPut(album) { mutableListOf() }.add(file.providerId)
                 } catch (e: Exception) {
@@ -473,7 +479,8 @@ object MusicMetadataManager {
                         title = file.name, artist = null, album = albumTag, filePath = file.providerId,
                         duration = 0, trackNumber = null, lastSync = System.currentTimeMillis(),
                         providerKind = kindName, connectionId = connectionId,
-                        fileSize = file.length, fileLastModified = file.lastModified
+                        fileSize = file.length, fileLastModified = file.lastModified,
+                        published = null
                     ))
                     albumsInFolder.getOrPut(albumTag) { mutableListOf() }.add(file.providerId)
                 }
@@ -520,6 +527,8 @@ object MusicMetadataManager {
         val album = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM) ?: defaultAlbum
         val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: 0L
         val trackNumber = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER)?.toIntOrNull()
+        val published = (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR)
+            ?: retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE))?.takeIf { it.isNotBlank() }
 
         val f = File(filePath)
         val fSize = if (f.exists()) f.length() else 0L
@@ -528,7 +537,8 @@ object MusicMetadataManager {
         songList.add(MusicSongMetadata(
             title = title, artist = artist, album = album, filePath = filePath,
             duration = duration, trackNumber = trackNumber, lastSync = System.currentTimeMillis(),
-            providerKind = kind, connectionId = connId, fileSize = fSize, fileLastModified = fMod
+            providerKind = kind, connectionId = connId, fileSize = fSize, fileLastModified = fMod,
+            published = published
         ))
         albumsInFolder.getOrPut(album) { mutableListOf() }.add(File(filePath))
     }
@@ -544,7 +554,8 @@ object MusicMetadataManager {
         songList.add(MusicSongMetadata(
             title = fileName, artist = null, album = defaultAlbum, filePath = filePath,
             duration = 0, trackNumber = null, lastSync = System.currentTimeMillis(),
-            providerKind = kind, connectionId = connId, fileSize = fSize, fileLastModified = fMod
+            providerKind = kind, connectionId = connId, fileSize = fSize, fileLastModified = fMod,
+            published = null
         ))
         albumsInFolder.getOrPut(defaultAlbum) { mutableListOf() }.add(File(filePath))
     }

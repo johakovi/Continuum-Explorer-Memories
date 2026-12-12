@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
+import com.troikoss.continuum_explorer.managers.MusicMetadataManager
 import androidx.compose.ui.window.PopupPositionProvider
 import com.troikoss.continuum_explorer.managers.AudioManager
 import com.troikoss.continuum_explorer.managers.SettingsManager
@@ -433,8 +434,6 @@ private fun FileMusicView(
     appState: FileExplorerState,
     toolTipProvider: PopupPositionProvider,
 ) {
-    val formattedSize = remember(file) { appState.formatSize(file.length) }
-    val formattedDate = remember(file) { appState.formatDate(file.lastModified) }
     val tooltipState = rememberTooltipState()
     var isOverflowing by remember { mutableStateOf(value = false) }
     val shape = RoundedCornerShape(12.dp)
@@ -506,30 +505,28 @@ private fun FileMusicView(
                     )
                 }
 
-                val isNetworkStorages = appState.libraryItem == LibraryItem.NetworkStorages || appState.getCurrentStorageKey() == "virtual://network_storages"
-                if (appState.getCurrentStorageKey() != "virtual://music" && !isNetworkStorages) {
-                    Row {
-                        Text(
-                            text = formattedDate,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        val isMusic = appState.libraryItem == LibraryItem.Music || appState.getCurrentStorageKey()?.startsWith("virtual://music") == true || appState.getCurrentStorageKey()?.startsWith("virtual://playlist") == true
-                        if (!file.isDirectory && !isMusic) {
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = "•",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                text = formattedSize,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                val songMetadata = remember(file) { MusicMetadataManager.getSongMetadata(file.providerId) }
+                val artistName = remember(file, songMetadata) { songMetadata?.artist }
+                val publishedDate = remember(file, songMetadata) { songMetadata?.published }
+
+                val subText = remember(artistName, publishedDate, file) {
+                    when {
+                        file.isDirectory -> null
+                        !artistName.isNullOrBlank() && !publishedDate.isNullOrBlank() -> "$artistName • $publishedDate"
+                        !artistName.isNullOrBlank() -> artistName
+                        !publishedDate.isNullOrBlank() -> publishedDate
+                        else -> null
                     }
+                }
+
+                if (!subText.isNullOrEmpty()) {
+                    Text(
+                        text = subText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
 

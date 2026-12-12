@@ -65,6 +65,19 @@
     <string name="prop_loading_metadata">Loading metadata…</string>
     <string name="prop_total_size">Total Size:</string>
     <string name="prop_bytes">bytes</string>
+    <string name="prop_title">Title:</string>
+    <string name="prop_artist">Artist:</string>
+    <string name="prop_album">Album:</string>
+    <string name="prop_published">Published:</string>
+    <string name="prop_track">Track:</string>
+    <string name="prop_genre">Genre:</string>
+    <string name="prop_composer">Composer:</string>
+    <string name="prop_bitrate">Bitrate:</string>
+    <string name="album_art">Album Cover</string>
+    <string name="menu_by_song_name">By song name</string>
+    <string name="menu_by_artist_name">By artist name</string>
+    <string name="menu_by_album_name">By album name</string>
+    <string name="menu_by_publish_date">By publish date</string>
 
     <!-- Format Tool -->
     <string name="format_storage">Format Storage</string>
@@ -660,14 +673,14 @@
     <string name="msg_removed_from_playlist">Removed from playlist</string>
     <string name="msg_removed_from_favourites">Removed from favourites</string>
 
-    <string name="settings_backup_restore" translatable="false">Backup &amp; Restore</string>
-    <string name="settings_export" translatable="false">Export Settings (.zip)</string>
-    <string name="settings_export_desc" translatable="false">Export preferences, themes, and network storages to a .zip file</string>
-    <string name="settings_import" translatable="false">Import Settings (.zip)</string>
-    <string name="settings_import_desc" translatable="false">Import preferences, themes, and network storages from a .zip file</string>
-    <string name="msg_settings_exported" translatable="false">Settings exported successfully</string>
-    <string name="msg_settings_export_failed" translatable="false">Failed to export settings</string>
-    <string name="msg_settings_imported" translatable="false">Settings imported successfully</string>
-    <string name="msg_settings_import_failed" translatable="false">Failed to import settings</string>
+    <string name="settings_backup_restore">Backup &amp; Restore</string>
+    <string name="settings_export">Export Settings (.zip)</string>
+    <string name="settings_export_desc">Export preferences, themes, and network storages to a .zip file</string>
+    <string name="settings_import">Import Settings (.zip)</string>
+    <string name="settings_import_desc">Import preferences, themes, and network storages from a .zip file</string>
+    <string name="msg_settings_exported">Settings exported successfully</string>
+    <string name="msg_settings_export_failed">Failed to export settings</string>
+    <string name="msg_settings_imported">Settings imported successfully</string>
+    <string name="msg_settings_import_failed">Failed to import settings</string>
 </resources>
 

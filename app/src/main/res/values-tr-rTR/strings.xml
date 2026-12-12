@@ -57,6 +57,19 @@
     <string name="prop_loading_metadata">Meta veri yükleniyor…</string>
     <string name="prop_total_size">Toplam Boyut:</string>
     <string name="prop_bytes">bayt</string>
+    <string name="menu_by_song_name">Şarkı adına göre</string>
+    <string name="menu_by_artist_name">Sanatçıya göre</string>
+    <string name="menu_by_album_name">Albüme göre</string>
+    <string name="menu_by_publish_date">Yayınlanma tarihine göre</string>
+    <string name="prop_title">Başlık:</string>
+    <string name="prop_artist">Sanatçı:</string>
+    <string name="prop_album">Albüm:</string>
+    <string name="prop_published">Yayınlanma:</string>
+    <string name="prop_track">Parça:</string>
+    <string name="prop_genre">Tür:</string>
+    <string name="prop_composer">Besteci:</string>
+    <string name="prop_bitrate">Bit Hızı:</string>
+    <string name="album_art">Albüm Kapağı</string>
     <string name="details_item_count_singular">1 öğe</string>
     <string name="details_item_count_plural">%1$d öğe</string>
     <string name="details_date_modified">Değiştirilme Tarihi: %1$s</string>
@@ -627,4 +640,14 @@
     <string name="menu_remove_from_favourites">Favorilerden kaldır</string>
     <string name="msg_removed_from_playlist">Oynatma listesinden kaldırıldı</string>
     <string name="msg_removed_from_favourites">Favorilerden kaldırıldı</string>
+
+    <string name="settings_backup_restore">Yedekleme ve Geri Yükleme</string>
+    <string name="settings_export">Ayarları Dışa Aktar (.zip)</string>
+    <string name="settings_export_desc">Tercihleri, temaları ve ağ depolamalarını .zip dosyasına dışa aktar</string>
+    <string name="settings_import">Ayarları İçe Aktar (.zip)</string>
+    <string name="settings_import_desc">Tercihleri, temaları ve ağ depolamalarını .zip dosyasından içe aktar</string>
+    <string name="msg_settings_exported">Ayarlar başarıyla dışa aktarıldı</string>
+    <string name="msg_settings_export_failed">Ayarlar dışa aktarılamadı</string>
+    <string name="msg_settings_imported">Ayarlar başarıyla içe aktarıldı</string>
+    <string name="msg_settings_import_failed">Ayarlar içe aktarılamadı</string>
 </resources>

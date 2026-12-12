@@ -62,6 +62,19 @@
     <string name="prop_loading_metadata">Завантаження метаданих…</string>
     <string name="prop_total_size">Загальний розмір:</string>
     <string name="prop_bytes">байт</string>
+    <string name="menu_by_song_name">За назвою пісні</string>
+    <string name="menu_by_artist_name">За виконавцем</string>
+    <string name="menu_by_album_name">За альбомом</string>
+    <string name="menu_by_publish_date">За датою випуску</string>
+    <string name="prop_title">Назва:</string>
+    <string name="prop_artist">Виконавець:</string>
+    <string name="prop_album">Альбом:</string>
+    <string name="prop_published">Дата випуску:</string>
+    <string name="prop_track">Трек:</string>
+    <string name="prop_genre">Жанр:</string>
+    <string name="prop_composer">Композитор:</string>
+    <string name="prop_bitrate">Бітрейт:</string>
+    <string name="album_art">Обкладинка альбому</string>
     <string name="details_item_count_singular">1 елемент</string>
     <string name="details_item_count_plural">Елементів: %1$d</string>
     <string name="details_date_modified">Дата зміни: %1$s</string>
@@ -647,4 +660,14 @@
     <string name="menu_remove_from_favourites">Видалити з вибраного</string>
     <string name="msg_removed_from_playlist">Видалено з плейлиста</string>
     <string name="msg_removed_from_favourites">Видалено з вибраного</string>
+
+    <string name="settings_backup_restore">Резервне копіювання та відновлення</string>
+    <string name="settings_export">Експорт налаштувань (.zip)</string>
+    <string name="settings_export_desc">Експорт налаштувань, тем та мережевих сховищ у файл .zip</string>
+    <string name="settings_import">Імпорт налаштувань (.zip)</string>
+    <string name="settings_import_desc">Імпорт налаштувань, тем та мережевих сховищ з файлу .zip</string>
+    <string name="msg_settings_exported">Налаштування успішно експортовано</string>
+    <string name="msg_settings_export_failed">Не вдалося експортувати налаштування</string>
+    <string name="msg_settings_imported">Налаштування успішно імпортовано</string>
+    <string name="msg_settings_import_failed">Не вдалося імпортувати налаштування</string>
 </resources>

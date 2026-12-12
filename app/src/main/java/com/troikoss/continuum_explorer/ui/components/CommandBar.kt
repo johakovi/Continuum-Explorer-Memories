@@ -436,78 +436,106 @@ fun CommandBar(
 
 @Composable
 fun SortDropDown(
-    appState: FileExplorerState, // This gives the function access to your app's data
+    appState: FileExplorerState,
     isInRecycleBin: Boolean
 ) {
-    // 1. Determine which icon to show based on current sort settings
+    val storageKey = appState.getCurrentStorageKey() ?: ""
+    val isMusic = appState.libraryItem == LibraryItem.Music || storageKey.startsWith("virtual://music") || storageKey.startsWith("virtual://playlist")
+
     val sortIcon = when (appState.folderConfigs.sortParams.columnType) {
-        FileColumnType.NAME -> Icons.Default.TextFormat
-        FileColumnType.DATE -> Icons.Default.DateRange
-        FileColumnType.DATE_DELETED -> Icons.Default.DateRange
+        FileColumnType.NAME, FileColumnType.MUSIC_TITLE -> Icons.Default.TextFormat
+        FileColumnType.DATE, FileColumnType.MUSIC_PUBLISHED, FileColumnType.DATE_DELETED -> Icons.Default.DateRange
         FileColumnType.DELETED_FROM -> Icons.Default.LocationOn
-        FileColumnType.TYPE -> Icons.AutoMirrored.Filled.InsertDriveFile
-        FileColumnType.SIZE -> Icons.AutoMirrored.Filled.List
+        FileColumnType.TYPE, FileColumnType.MUSIC_ARTIST -> Icons.Default.MusicNote
+        FileColumnType.SIZE, FileColumnType.MUSIC_ALBUM -> Icons.Default.Folder
+        else -> Icons.Default.TextFormat
     }
 
-    // 2. Use the existing CommandDropDown component
     CommandDropDown(text = stringResource(R.string.menu_sort), icon = sortIcon) { onDismiss ->
-
-        // Helper to handle the click logic so we don't repeat it 5 times
         val onSortClick: (FileColumnType) -> Unit = { type ->
-            appState.folderConfigs.toggleSort(type, appState.getCurrentStorageKey()) {
+            appState.folderConfigs.toggleSort(type, storageKey) {
                 appState.refresh()
             }
             onDismiss()
         }
 
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.menu_by_name)) },
-            leadingIcon = { Icon(Icons.Default.TextFormat, null) },
-            trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.NAME) },
-            onClick = { onSortClick(FileColumnType.NAME) }
-        )
-
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.menu_by_date)) },
-            leadingIcon = { Icon(Icons.Default.DateRange, null) },
-            trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DATE) },
-            onClick = { onSortClick(FileColumnType.DATE) }
-        )
-
-        // Only show these if we are in the Recycle Bin
-        if (isInRecycleBin) {
+        if (isMusic) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.menu_by_date_deleted)) },
-                leadingIcon = { Icon(Icons.Default.DateRange, null) },
-                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DATE_DELETED) },
-                onClick = { onSortClick(FileColumnType.DATE_DELETED) }
+                text = { Text(stringResource(R.string.menu_by_song_name)) },
+                leadingIcon = { Icon(Icons.Default.TextFormat, null) },
+                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.MUSIC_TITLE) },
+                onClick = { onSortClick(FileColumnType.MUSIC_TITLE) }
             )
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.menu_by_location)) },
-                leadingIcon = { Icon(Icons.Default.LocationOn, null) },
-                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DELETED_FROM) },
-                onClick = { onSortClick(FileColumnType.DELETED_FROM) }
+                text = { Text(stringResource(R.string.menu_by_artist_name)) },
+                leadingIcon = { Icon(Icons.Default.MusicNote, null) },
+                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.MUSIC_ARTIST) },
+                onClick = { onSortClick(FileColumnType.MUSIC_ARTIST) }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_by_album_name)) },
+                leadingIcon = { Icon(Icons.Default.Folder, null) },
+                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.MUSIC_ALBUM) },
+                onClick = { onSortClick(FileColumnType.MUSIC_ALBUM) }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_by_publish_date)) },
+                leadingIcon = { Icon(Icons.Default.DateRange, null) },
+                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.MUSIC_PUBLISHED) },
+                onClick = { onSortClick(FileColumnType.MUSIC_PUBLISHED) }
+            )
+        } else {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_by_name)) },
+                leadingIcon = { Icon(Icons.Default.TextFormat, null) },
+                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.NAME) },
+                onClick = { onSortClick(FileColumnType.NAME) }
+            )
+
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_by_date)) },
+                leadingIcon = { Icon(Icons.Default.DateRange, null) },
+                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DATE) },
+                onClick = { onSortClick(FileColumnType.DATE) }
+            )
+
+            if (isInRecycleBin) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.menu_by_date_deleted)) },
+                    leadingIcon = { Icon(Icons.Default.DateRange, null) },
+                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DATE_DELETED) },
+                    onClick = { onSortClick(FileColumnType.DATE_DELETED) }
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.menu_by_location)) },
+                    leadingIcon = { Icon(Icons.Default.LocationOn, null) },
+                    trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.DELETED_FROM) },
+                    onClick = { onSortClick(FileColumnType.DELETED_FROM) }
+                )
+            }
+
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_by_type)) },
+                leadingIcon = { Icon(Icons.AutoMirrored.Filled.InsertDriveFile, null) },
+                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.TYPE) },
+                onClick = { onSortClick(FileColumnType.TYPE) }
+            )
+
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_by_size)) },
+                leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
+                trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.SIZE) },
+                onClick = { onSortClick(FileColumnType.SIZE) }
             )
         }
-
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.menu_by_type)) },
-            leadingIcon = { Icon(Icons.AutoMirrored.Filled.InsertDriveFile, null) },
-            trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.TYPE) },
-            onClick = { onSortClick(FileColumnType.TYPE) }
-        )
-
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.menu_by_size)) },
-            leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
-            trailingIcon = { appState.folderConfigs.SortArrow(FileColumnType.SIZE) },
-            onClick = { onSortClick(FileColumnType.SIZE) }
-        )
     }
 }
 
 @Composable
 private fun ViewMenuDropDown(appState: FileExplorerState) {
+    val storageKey = appState.getCurrentStorageKey() ?: ""
+    val isMusic = appState.libraryItem == LibraryItem.Music || storageKey.startsWith("virtual://music") || storageKey.startsWith("virtual://playlist")
+
     val viewIcon = when (appState.activeViewMode) {
         ViewMode.DETAILS -> Icons.AutoMirrored.Filled.ListAlt
         ViewMode.CONTENT -> Icons.AutoMirrored.Filled.List
@@ -517,30 +545,51 @@ private fun ViewMenuDropDown(appState: FileExplorerState) {
     }
 
     CommandDropDown(text = stringResource(R.string.menu_view), icon = viewIcon) { onDismiss ->
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.menu_details)) },
-            leadingIcon = { Icon(Icons.AutoMirrored.Filled.ListAlt, null) },
-            trailingIcon = { if (appState.activeViewMode == ViewMode.DETAILS) Icon(Icons.Default.Done, null) },
-            onClick = { appState.folderConfigs.updateViewMode(ViewMode.DETAILS, appState.getCurrentStorageKey()); onDismiss() }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.menu_content)) },
-            leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
-            trailingIcon = { if (appState.activeViewMode == ViewMode.CONTENT) Icon(Icons.Default.Done, null) },
-            onClick = { appState.folderConfigs.updateViewMode(ViewMode.CONTENT, appState.getCurrentStorageKey()); onDismiss() }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.menu_grid)) },
-            leadingIcon = { Icon(Icons.Default.ViewModule, null) },
-            trailingIcon = { if (appState.activeViewMode == ViewMode.GRID) Icon(Icons.Default.Done, null) },
-            onClick = { appState.folderConfigs.updateViewMode(ViewMode.GRID, appState.getCurrentStorageKey()); onDismiss() }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.menu_gallery)) },
-            leadingIcon = { Icon(Icons.Default.PhotoLibrary, null) },
-            trailingIcon = { if (appState.activeViewMode == ViewMode.GALLERY) Icon(Icons.Default.Done, null) },
-            onClick = { appState.folderConfigs.updateViewMode(ViewMode.GALLERY, appState.getCurrentStorageKey()); onDismiss() }
-        )
+        if (isMusic) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_gallery)) },
+                leadingIcon = { Icon(Icons.Default.PhotoLibrary, null) },
+                trailingIcon = { if (appState.activeViewMode == ViewMode.GALLERY) Icon(Icons.Default.Done, null) },
+                onClick = { appState.folderConfigs.updateViewMode(ViewMode.GALLERY, appState.getCurrentStorageKey()); onDismiss() }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_grid)) },
+                leadingIcon = { Icon(Icons.Default.ViewModule, null) },
+                trailingIcon = { if (appState.activeViewMode == ViewMode.GRID) Icon(Icons.Default.Done, null) },
+                onClick = { appState.folderConfigs.updateViewMode(ViewMode.GRID, appState.getCurrentStorageKey()); onDismiss() }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_music)) },
+                leadingIcon = { Icon(Icons.Default.MusicNote, null) },
+                trailingIcon = { if (appState.activeViewMode == ViewMode.MUSIC) Icon(Icons.Default.Done, null) },
+                onClick = { appState.folderConfigs.updateViewMode(ViewMode.MUSIC, appState.getCurrentStorageKey()); onDismiss() }
+            )
+        } else {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_details)) },
+                leadingIcon = { Icon(Icons.AutoMirrored.Filled.ListAlt, null) },
+                trailingIcon = { if (appState.activeViewMode == ViewMode.DETAILS) Icon(Icons.Default.Done, null) },
+                onClick = { appState.folderConfigs.updateViewMode(ViewMode.DETAILS, appState.getCurrentStorageKey()); onDismiss() }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_content)) },
+                leadingIcon = { Icon(Icons.AutoMirrored.Filled.List, null) },
+                trailingIcon = { if (appState.activeViewMode == ViewMode.CONTENT) Icon(Icons.Default.Done, null) },
+                onClick = { appState.folderConfigs.updateViewMode(ViewMode.CONTENT, appState.getCurrentStorageKey()); onDismiss() }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_grid)) },
+                leadingIcon = { Icon(Icons.Default.ViewModule, null) },
+                trailingIcon = { if (appState.activeViewMode == ViewMode.GRID) Icon(Icons.Default.Done, null) },
+                onClick = { appState.folderConfigs.updateViewMode(ViewMode.GRID, appState.getCurrentStorageKey()); onDismiss() }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_gallery)) },
+                leadingIcon = { Icon(Icons.Default.PhotoLibrary, null) },
+                trailingIcon = { if (appState.activeViewMode == ViewMode.GALLERY) Icon(Icons.Default.Done, null) },
+                onClick = { appState.folderConfigs.updateViewMode(ViewMode.GALLERY, appState.getCurrentStorageKey()); onDismiss() }
+            )
+        }
     }
 }
 
