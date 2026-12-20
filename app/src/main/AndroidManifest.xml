@@ -220,6 +220,7 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
 
+        <!-- TODO: Art (johakovi) app icon is WIP (will be a .png picture)
         <activity-alias
             android:name=".ui.activities.MainActivityAlias1Art"
             android:targetActivity=".ui.activities.MainActivity"
@@ -279,6 +280,7 @@
             <meta-data android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity-alias>
+        -->
 
         <activity
             android:name=".ui.activities.NewWindowActivity"
