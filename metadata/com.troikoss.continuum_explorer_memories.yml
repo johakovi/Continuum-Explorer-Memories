@@ -20,7 +20,7 @@ Repo: https://github.com/johakovi/Continuum-Explorer-Memories.git
 Builds:
   - versionName: M10
     versionCode: 52
-    commit: 2.0
+    commit: M10
     subdir: app
     gradle: 
     - yes
