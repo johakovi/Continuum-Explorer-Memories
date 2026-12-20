@@ -515,6 +515,8 @@
     <string name="msg_already_at_saf_root">Bereits im gewählten Ordner-Stammverzeichnis</string>
     <string name="msg_empty_clipboard">Zwischenablage ist leer</string>
     <string name="msg_compression_failed">Komprimierung fehlgeschlagen: %1$s</string>
+    <string name="msg_archive_extract_failed">Entpacken des Archivs fehlgeschlagen: %1$s</string>
+    <string name="msg_archive_oom_failed">Verarbeitung des Archivs %1$s fehlgeschlagen: Nicht genügend Speicherplatz</string>
     <string name="msg_termux_failed">Termux konnte nicht geöffnet werden: %1$s. Stellen Sie sicher, dass \'Externe Apps zulassen\' in den Termux-Einstellungen aktiviert ist.</string>
     <string name="msg_unknown_compression_error">Unbekannter Komprimierungsfehler</string>
     <string name="menu_set_wallpaper_failed">Hintergrundbild konnte nicht festgelegt werden</string>

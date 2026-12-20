@@ -516,6 +516,8 @@
     <string name="msg_already_at_saf_root">Déjà à la racine du dossier sélectionné</string>
     <string name="msg_empty_clipboard">Le presse-papiers est vide</string>
     <string name="msg_compression_failed">Échec de la compression : %1$s</string>
+    <string name="msg_archive_extract_failed">Échec de l\'extraction de l\'archive : %1$s</string>
+    <string name="msg_archive_oom_failed">Échec du traitement de l\'archive %1$s : Mémoire insuffisante</string>
     <string name="msg_termux_failed">Échec de l\'ouverture de Termux : %1$s. Assurez-vous que \'Autoriser les applications externes\' est activé dans les paramètres de Termux.</string>
     <string name="msg_unknown_compression_error">Erreur de compression inconnue</string>
     <string name="menu_set_wallpaper_failed">Échec de la définition du fond d\'écran</string>

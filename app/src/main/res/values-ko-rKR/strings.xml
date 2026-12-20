@@ -515,6 +515,8 @@
     <string name="msg_already_at_saf_root">이미 선택한 폴더 루트에 있습니다</string>
     <string name="msg_empty_clipboard">클립보드가 비어 있습니다</string>
     <string name="msg_compression_failed">압축 실패: %1$s</string>
+    <string name="msg_archive_extract_failed">압축 해제 실패: %1$s</string>
+    <string name="msg_archive_oom_failed">아카이브 %1$s 처리 실패: 메모리 부족</string>
     <string name="msg_termux_failed">Termux를 여는 데 실패했습니다: %1$s. Termux 설정에서 \'외부 앱 허용\'이 활성화되어 있는지 확인하세요.</string>
     <string name="msg_unknown_compression_error">알 수 없는 압축 오류</string>
     <string name="menu_set_wallpaper_failed">배경화면 설정 실패</string>

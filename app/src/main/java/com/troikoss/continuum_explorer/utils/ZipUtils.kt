@@ -26,7 +26,6 @@ import kotlinx.coroutines.delay
 import net.lingala.zip4j.ZipFile
 import net.lingala.zip4j.model.ZipParameters
 import org.apache.commons.compress.archivers.sevenz.SevenZFile
-import org.apache.commons.compress.utils.SeekableInMemoryByteChannel
 
 object ZipUtils {
 
@@ -53,7 +52,7 @@ object ZipUtils {
             }
             
             organizeEntries(rawEntries, provider)
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             e.printStackTrace()
             emptyMap()
         }
@@ -186,7 +185,7 @@ object ZipUtils {
                     entry = sevenZ.nextEntry
                 }
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             e.printStackTrace()
         }
         return list
@@ -194,14 +193,16 @@ object ZipUtils {
 
     private fun get7zEntriesUri(context: Context, uri: Uri): List<RawEntry> {
         val list = ArrayList<RawEntry>()
+        var cacheFile: File? = null
         try {
-            val cacheFile = copyToCache(context, uri)
+            cacheFile = copyToCache(context, uri)
             if (cacheFile != null && cacheFile.exists()) {
                 list.addAll(get7zEntriesFile(cacheFile))
-                cacheFile.delete()
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             e.printStackTrace()
+        } finally {
+            cacheFile?.delete()
         }
         return list
     }
@@ -299,24 +300,32 @@ object ZipUtils {
                 
                 // For 7z, we have to find the entry and extract it to a temporary stream.
                 // SevenZFile doesn't support multiple concurrent input streams easily.
-                val sevenZ = SevenZFile.builder().setFile(file).get()
-                var entry = sevenZ.nextEntry
-                while (entry != null) {
-                    if (entry.name == entryPath) {
-                        return@withContext object : InputStream() {
-                            override fun read(): Int = sevenZ.read()
-                            override fun read(b: ByteArray, off: Int, len: Int): Int = sevenZ.read(b, off, len)
-                            override fun close() {
-                                sevenZ.close()
-                                if (archiveSource is Uri) file.delete()
+                try {
+                    val sevenZ = SevenZFile.builder().setFile(file).get()
+                    var entry = sevenZ.nextEntry
+                    while (entry != null) {
+                        if (entry.name == entryPath) {
+                            return@withContext object : InputStream() {
+                                override fun read(): Int = sevenZ.read()
+                                override fun read(b: ByteArray, off: Int, len: Int): Int = sevenZ.read(b, off, len)
+                                override fun close() {
+                                    try {
+                                        sevenZ.close()
+                                    } catch (_: Throwable) {}
+                                    if (archiveSource is Uri) file.delete()
+                                }
                             }
                         }
+                        entry = sevenZ.nextEntry
                     }
-                    entry = sevenZ.nextEntry
+                    sevenZ.close()
+                    if (archiveSource is Uri) file.delete()
+                    return@withContext null
+                } catch (e: Throwable) {
+                    e.printStackTrace()
+                    if (archiveSource is Uri) file.delete()
+                    return@withContext null
                 }
-                sevenZ.close()
-                if (archiveSource is Uri) file.delete()
-                return@withContext null
             }
 
             val zipFile = when (archiveSource) {
@@ -391,17 +400,21 @@ object ZipUtils {
                     }
                     archivesToProcess.add(file to destDir)
                 } else if (name.endsWith(".7z")) {
-                    SevenZFile.builder().setFile(file).get().use { sevenZ ->
-                        var count = 0
-                        var size = 0L
-                        var entry = sevenZ.nextEntry
-                        while (entry != null) {
-                            count++
-                            size += entry.size
-                            entry = sevenZ.nextEntry
+                    try {
+                        SevenZFile.builder().setFile(file).get().use { sevenZ ->
+                            var count = 0
+                            var size = 0L
+                            var entry = sevenZ.nextEntry
+                            while (entry != null) {
+                                count++
+                                size += entry.size
+                                entry = sevenZ.nextEntry
+                            }
+                            totalItems += count
+                            totalBytes += size
                         }
-                        totalItems += count
-                        totalBytes += size
+                    } catch (e: Throwable) {
+                        e.printStackTrace()
                     }
                     val destDir = if (toSeparateFolders) {
                         val folderName = archive.name.substringBeforeLast('.')
@@ -433,75 +446,87 @@ object ZipUtils {
                 
                 val fileName = zipFile.name.lowercase()
                 if (fileName.endsWith(".7z")) {
-                    SevenZFile.builder().setFile(zipFile).get().use { sevenZ ->
-                        var entry = sevenZ.nextEntry
-                        while (entry != null) {
-                            if (FileOperationsManager.isCancelled.value) break
-                            var outFile = File(destDir, entry.name.replace('\\', '/'))
-                            
-                            if (entry.isDirectory) {
-                                outFile.mkdirs()
-                            } else {
-                                outFile.parentFile?.mkdirs()
-                                if (outFile.exists()) {
-                                    val result = FileOperationsManager.resolveCollision(outFile.name)
-                                    when (result) {
-                                        CollisionResult.CANCEL -> { FileOperationsManager.cancel(); break }
-                                        CollisionResult.REPLACE -> outFile.delete()
-                                        CollisionResult.KEEP_BOTH -> {
-                                            val parent = outFile.parentFile ?: destDir
-                                            val newName = getUniqueName(outFile.name) { File(parent, it).exists() }
-                                            outFile = File(parent, newName)
-                                        }
-                                        CollisionResult.MERGE -> {}
-                                    }
-                                }
+                    try {
+                        SevenZFile.builder().setFile(zipFile).get().use { sevenZ ->
+                            var entry = sevenZ.nextEntry
+                            while (entry != null) {
                                 if (FileOperationsManager.isCancelled.value) break
+                                var outFile = File(destDir, entry.name.replace('\\', '/'))
                                 
-                                try {
-                                    FileOutputStream(outFile).use { output ->
-                                        var totalEntryRead = 0L
-                                        var bytesRead = sevenZ.read(buffer)
-                                        while (bytesRead >= 0) {
-                                            if (FileOperationsManager.isCancelled.value) break
-                                            output.write(buffer, 0, bytesRead)
-                                            globalBytesProcessed += bytesRead
-                                            totalEntryRead += bytesRead
-                                            
-                                            val now = System.currentTimeMillis()
-                                            if (now - lastUpdateTime >= 300) {
-                                                speedWindow.add(now to globalBytesProcessed)
-                                                while (speedWindow.size > 2 && now - speedWindow.first.first > windowMs) {
-                                                    speedWindow.removeFirst()
-                                                }
-                                                val startPoint = speedWindow.first
-                                                val timeDiff = now - startPoint.first
-                                                val bytesDiff = globalBytesProcessed - startPoint.second
-                                                val currentSpeed = if (timeDiff > 0) (bytesDiff * 1000) / timeDiff else 0L
-                                                val remainingBytes = totalBytes - globalBytesProcessed
-                                                val timeRemaining = if (currentSpeed > 0) (remainingBytes * 1000) / currentSpeed else 0L
-                                                
-                                                withContext(Dispatchers.Main) {
-                                                    FileOperationsManager.updateDetailed(
-                                                        processedBytes = globalBytesProcessed,
-                                                        totalBytes = totalBytes,
-                                                        speed = currentSpeed,
-                                                        remainingMillis = timeRemaining,
-                                                        fileName = getEntryName(entry.name)
-                                                    )
-                                                }
-                                                lastUpdateTime = now
+                                if (entry.isDirectory) {
+                                    outFile.mkdirs()
+                                } else {
+                                    outFile.parentFile?.mkdirs()
+                                    if (outFile.exists()) {
+                                        val result = FileOperationsManager.resolveCollision(outFile.name)
+                                        when (result) {
+                                            CollisionResult.CANCEL -> { FileOperationsManager.cancel(); break }
+                                            CollisionResult.REPLACE -> outFile.delete()
+                                            CollisionResult.KEEP_BOTH -> {
+                                                val parent = outFile.parentFile ?: destDir
+                                                val newName = getUniqueName(outFile.name) { File(parent, it).exists() }
+                                                outFile = File(parent, newName)
                                             }
-                                            bytesRead = sevenZ.read(buffer)
+                                            CollisionResult.MERGE -> {}
                                         }
                                     }
-                                } catch (e: Exception) { e.printStackTrace() }
+                                    if (FileOperationsManager.isCancelled.value) break
+                                    
+                                    try {
+                                        FileOutputStream(outFile).use { output ->
+                                            var totalEntryRead = 0L
+                                            var bytesRead = sevenZ.read(buffer)
+                                            while (bytesRead >= 0) {
+                                                if (FileOperationsManager.isCancelled.value) break
+                                                output.write(buffer, 0, bytesRead)
+                                                globalBytesProcessed += bytesRead
+                                                totalEntryRead += bytesRead
+                                                
+                                                val now = System.currentTimeMillis()
+                                                if (now - lastUpdateTime >= 300) {
+                                                    speedWindow.add(now to globalBytesProcessed)
+                                                    while (speedWindow.size > 2 && now - speedWindow.first.first > windowMs) {
+                                                        speedWindow.removeFirst()
+                                                    }
+                                                    val startPoint = speedWindow.first
+                                                    val timeDiff = now - startPoint.first
+                                                    val bytesDiff = globalBytesProcessed - startPoint.second
+                                                    val currentSpeed = if (timeDiff > 0) (bytesDiff * 1000) / timeDiff else 0L
+                                                    val remainingBytes = totalBytes - globalBytesProcessed
+                                                    val timeRemaining = if (currentSpeed > 0) (remainingBytes * 1000) / currentSpeed else 0L
+                                                    
+                                                    withContext(Dispatchers.Main) {
+                                                        FileOperationsManager.updateDetailed(
+                                                            processedBytes = globalBytesProcessed,
+                                                            totalBytes = totalBytes,
+                                                            speed = currentSpeed,
+                                                            remainingMillis = timeRemaining,
+                                                            fileName = getEntryName(entry.name)
+                                                        )
+                                                    }
+                                                    lastUpdateTime = now
+                                                }
+                                                bytesRead = sevenZ.read(buffer)
+                                            }
+                                        }
+                                    } catch (e: Throwable) { e.printStackTrace() }
+                                }
+                                globalItemsProcessed++
+                                withContext(Dispatchers.Main) {
+                                    FileOperationsManager.itemsProcessed.intValue = globalItemsProcessed
+                                }
+                                entry = sevenZ.nextEntry
                             }
-                            globalItemsProcessed++
-                            withContext(Dispatchers.Main) {
-                                FileOperationsManager.itemsProcessed.intValue = globalItemsProcessed
-                            }
-                            entry = sevenZ.nextEntry
+                        }
+                    } catch (e: Throwable) {
+                        e.printStackTrace()
+                        val msg = if (e is OutOfMemoryError) {
+                            context.getString(R.string.msg_archive_oom_failed, zipFile.name)
+                        } else {
+                            context.getString(R.string.msg_archive_extract_failed, zipFile.name)
+                        }
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                         }
                     }
                     continue
@@ -596,7 +621,7 @@ object ZipUtils {
                     }
                 }
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             e.printStackTrace()
         }
     }

@@ -501,6 +501,8 @@
     <string name="msg_already_at_saf_root">Zaten seçilen klasörün kök dizinindesiniz</string>
     <string name="msg_empty_clipboard">Pano boş</string>
     <string name="msg_compression_failed">Sıkıştırma başarısız oldu: %1$s</string>
+    <string name="msg_archive_extract_failed">Arşiv çıkarılamadı: %1$s</string>
+    <string name="msg_archive_oom_failed">%1$s arşivi işlenemedi: Yetersiz bellek</string>
     <string name="msg_termux_failed">Termux açılamadı: %1$s. Termux ayarlarında \'Harici uygulamalara izin ver\' seçeneğinin etkinleştirildiğinden emin olun.</string>
     <string name="msg_unknown_compression_error">Bilinmeyen sıkıştırma hatası</string>
     <string name="menu_set_wallpaper_failed">Arka plan ayarlanamadı</string>

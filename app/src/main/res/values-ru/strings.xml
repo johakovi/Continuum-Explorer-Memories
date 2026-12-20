@@ -515,6 +515,8 @@
     <string name="msg_already_at_saf_root">Вы уже в корне выбранной папки</string>
     <string name="msg_empty_clipboard">Буфер обмена пуст</string>
     <string name="msg_compression_failed">Ошибка сжатия: %1$s</string>
+    <string name="msg_archive_extract_failed">Ошибка извлечения архива: %1$s</string>
+    <string name="msg_archive_oom_failed">Ошибка обработки архива %1$s: Нехватка памяти</string>
     <string name="msg_termux_failed">Не удалось открыть Termux: %1$s. Убедитесь, что в настройках Termux включена опция \'Разрешить внешние приложения\'.</string>
     <string name="msg_unknown_compression_error">Неизвестная ошибка сжатия</string>
     <string name="menu_set_wallpaper_failed">Не удалось установить обои</string>

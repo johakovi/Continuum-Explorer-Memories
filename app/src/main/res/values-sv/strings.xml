@@ -515,6 +515,8 @@
     <string name="msg_already_at_saf_root">Redan i den valda mappens rot</string>
     <string name="msg_empty_clipboard">Urklipp är tomt</string>
     <string name="msg_compression_failed">Komprimering misslyckades: %1$s</string>
+    <string name="msg_archive_extract_failed">Misslyckades att extrahera arkiv: %1$s</string>
+    <string name="msg_archive_oom_failed">Misslyckades att bearbeta arkiv %1$s: Slut på minne</string>
     <string name="msg_termux_failed">Det gick inte att öppna Termux: %1$s. Se till att \'Tillåt externa appar\' är aktiverat i Termux-inställningarna.</string>
     <string name="msg_unknown_compression_error">Okänt komprimeringsfel</string>
     <string name="menu_set_wallpaper_failed">Misslyckades med att ställa in bakgrund</string>

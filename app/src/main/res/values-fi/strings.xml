@@ -515,6 +515,8 @@
     <string name="msg_already_at_saf_root">Olet jo valitun kansion juuressa</string>
     <string name="msg_empty_clipboard">Leikepöytä on tyhjä</string>
     <string name="msg_compression_failed">Pakkaaminen epäonnistui: %1$s</string>
+    <string name="msg_archive_extract_failed">Arkiston purkaminen epäonnistui: %1$s</string>
+    <string name="msg_archive_oom_failed">Arkiston %1$s käsittely epäonnistui: Muisti loppui</string>
     <string name="msg_termux_failed">Termuxin avaaminen epäonnistui: %1$s. Varmista, että \'Salli ulkoiset sovellukset\' on käytössä Termuxin asetuksissa.</string>
     <string name="msg_unknown_compression_error">Tuntematon pakkausvirhe</string>
     <string name="menu_set_wallpaper_failed">Taustakuvan asettaminen epäonnistui</string>

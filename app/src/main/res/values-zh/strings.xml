@@ -515,6 +515,8 @@
     <string name="msg_already_at_saf_root">已在所选文件夹根目录</string>
     <string name="msg_empty_clipboard">剪贴板为空</string>
     <string name="msg_compression_failed">压缩失败: %1$s</string>
+    <string name="msg_archive_extract_failed">解压归档失败: %1$s</string>
+    <string name="msg_archive_oom_failed">处理归档 %1$s 失败: 内存不足</string>
     <string name="msg_termux_failed">无法打开 Termux: %1$s。请确保在 Termux 设置中启用了“允许外部应用”。</string>
     <string name="msg_unknown_compression_error">未知压缩错误</string>
     <string name="menu_set_wallpaper_failed">设置壁纸失败</string>

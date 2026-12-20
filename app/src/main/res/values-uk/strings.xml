@@ -515,6 +515,8 @@
     <string name="msg_already_at_saf_root">Ви вже в корені вибраної папки</string>
     <string name="msg_empty_clipboard">Буфер обміну порожній</string>
     <string name="msg_compression_failed">Помилка стиснення: %1$s</string>
+    <string name="msg_archive_extract_failed">Помилка вилучення архіву: %1$s</string>
+    <string name="msg_archive_oom_failed">Помилка обробки архіву %1$s: Недостатньо пам\'яті</string>
     <string name="msg_termux_failed">Не вдалося відкрити Termux: %1$s. Переконайтеся, що в налаштуваннях Termux увімкнено опцію \'Дозволити зовнішні додатки\'.</string>
     <string name="msg_unknown_compression_error">Невідома помилка стиснення</string>
     <string name="menu_set_wallpaper_failed">Не вдалося встановити шпалери</string>

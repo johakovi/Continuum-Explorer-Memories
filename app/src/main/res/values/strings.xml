@@ -542,6 +542,8 @@
     <string name="msg_already_at_saf_root">Already at picked folder root</string>
     <string name="msg_empty_clipboard">Clipboard is empty</string>
     <string name="msg_compression_failed">Compression failed: %1$s</string>
+    <string name="msg_archive_extract_failed">Failed to extract archive: %1$s</string>
+    <string name="msg_archive_oom_failed">Failed to process archive %1$s: Out of memory</string>
     <string name="msg_termux_failed">Failed to open Termux: %1$s. Ensure \'Allow external apps\' is enabled in Termux settings.</string>
     <string name="msg_unknown_compression_error">Unknown compression error</string>
     <string name="menu_set_wallpaper_failed">Failed to set wallpaper</string>
