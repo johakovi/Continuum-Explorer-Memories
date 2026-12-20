@@ -1,8 +1,8 @@
 Memories M10 update! Making app to be more polished!
 
-This time update came much later than what previous updates frequence were and there is reason for that. M10 update is important milestone for this app and I want to make it be as polish as it can be! I knew that in this app there is some bugs but I was not expected of this much! I tested almost every feature and fixed what I can, so this update will be as smooth as possible for users and for me.
+This time update came much later than what previous updates were released and there is reason for that. M10 update is important milestone for this app and I want to make it be as polish as it can be! I knew that in this app there is some bugs, but I was not expected of this much! I tested almost every feature and fixed what I can, so this update will be as smooth as possible for users and for me.
 
-P.S. If you want to make this file manager to look like with your preferences then check out in the settings menu and this apps wiki in github! 👀
+P.S. If you want to make this file manager to look like with your preferences then check out in the settings menu and this app wiki in github! 👀
 
 New additions:
 - Animations for content window (togglable in the settings)
@@ -10,8 +10,9 @@ New additions:
 - You can now refresh page just swiping down
 - Network storages item added to home page
 - Folder icons can be changed
-- Settings import and export values added
-- App icon can be changed in the settings menu
+- Settings import and export values and prefences added
+- Wallpaper can be applied straight from the app
+- Properties window for music files is added
 
 Fixes:
 - Search function toggle value saves now
@@ -33,12 +34,13 @@ Fixes:
 - PDF Viewer zoom doesn't scroll up/down when zooming with mouse+keyboard
 - Music player address bar fixed  
 - Popup window fixed for newer Android versions
+- OutOfMemory error fixed for unpacking big archive
 
 Updates:
-- Game manager list updated (ARMSX1, ARMSX2 and ARMSX3)
+- Game manager list updated (ARMSX1, ARMSX2, ARMSX3 and Horn)
 - Zoom function added to Text editor
 - Image viewer has now properties button
-- App name changed to "Memories Explorer" as default, but can be changed in the settings menu, also there is translated names for general names
+- App name changed to "Memories Explorer" as default, but can be changed in the settings menu.
 - Added blurring for non-active tabs
 - Added blurring for sidebar
 - Changed audioplayer background as blur
