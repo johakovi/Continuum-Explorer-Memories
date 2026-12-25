@@ -1850,20 +1850,29 @@ fun DeletePermanentConfirmContent(onClose: () -> Unit) {
         val itemText = if (count == 1) stringResource(R.string.delete_item_this) else stringResource(R.string.delete_items_count, count)
         Text(text = stringResource(R.string.delete_permanent_message, itemText), style = MaterialTheme.typography.bodyMedium)
         Spacer(modifier = Modifier.height(24.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = { 
-                FileOperationsManager.onDeleteChoice(DeleteResult.CANCEL)
-                onClose()
-            }) { Text(stringResource(R.string.no)) }
-            Spacer(modifier = Modifier.width(8.dp))
+
+        AdaptiveButtonBar(modifier = Modifier.fillMaxWidth()) {
+            TextButton(
+                onClick = { 
+                    FileOperationsManager.onDeleteChoice(DeleteResult.CANCEL)
+                    onClose()
+                },
+                contentPadding = PaddingValues(horizontal = 8.dp)
+            ) {
+                Text(stringResource(R.string.cancel), maxLines = 1, softWrap = false)
+            }
+            
             Button(
                 onClick = { FileOperationsManager.onDeleteChoice(DeleteResult.PERMANENT) },
+                contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = Modifier.focusRequester(focusRequester),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )
-            ) { Text(stringResource(R.string.yes)) }
+            ) {
+                Text(stringResource(R.string.delete_permanently), maxLines = 1, softWrap = false)
+            }
         }
     }
 }

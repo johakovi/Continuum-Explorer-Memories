@@ -173,7 +173,8 @@ suspend fun deleteFiles(
     if (files.isEmpty()) return
 
     val anyRemote = files.any { it.provider.capabilities.isRemote }
-    val effectivePermanent = forcePermanent || anyRemote
+    val anyExternal = files.any { FileSystemUtils.isExternalStorage(it, context) }
+    val effectivePermanent = forcePermanent || anyRemote || anyExternal
     val behavior = SettingsManager.deleteBehavior.value
 
     val result = if (silent) {
@@ -264,11 +265,9 @@ suspend fun deleteFiles(
  * Moves files to a hidden .Trash folder in the root of the storage.
  */
 suspend fun moveToRecycleBin(context: Context, files: List<UniversalFile>) {
-    val (remote, trashable) = files.partition { it.provider.capabilities.isRemote }
-    if (remote.isNotEmpty()) {
-        withContext(Dispatchers.Main) {
-            Toast.makeText(context, context.getString(R.string.msg_remote_trash_skipped), Toast.LENGTH_SHORT).show()
-        }
+    val (remoteOrExternal, trashable) = files.partition { it.provider.capabilities.isRemote || FileSystemUtils.isExternalStorage(it, context) }
+    if (remoteOrExternal.isNotEmpty()) {
+        deleteFiles(context, remoteOrExternal, forcePermanent = true, silent = true)
     }
     if (trashable.isEmpty()) return
     @Suppress("NAME_SHADOWING") val files = trashable

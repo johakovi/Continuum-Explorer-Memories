@@ -120,12 +120,20 @@ object FileSystemUtils {
         if (file.provider.kind != ProviderKind.LOCAL && file.provider.kind != ProviderKind.SHIZUKU && file.provider.kind != ProviderKind.SAF) {
             return false
         }
-        val path = file.fileRef?.absolutePath ?: file.absolutePath
+        val rawPath = file.fileRef?.absolutePath ?: file.absolutePath
+        val path = if (rawPath.startsWith("content://")) {
+            safUriToFilePath(android.net.Uri.parse(rawPath)) ?: rawPath
+        } else {
+            rawPath
+        }
         return isExternalStoragePath(path, context)
     }
 
     fun isExternalStoragePath(path: String, context: Context): Boolean {
         if (path.isEmpty()) return false
+        if (path.contains("com.android.externalstorage.documents") && !path.contains("primary%3A") && !path.contains("primary:")) {
+            return true
+        }
         val storageManager = context.getSystemService(Context.STORAGE_SERVICE) as StorageManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
