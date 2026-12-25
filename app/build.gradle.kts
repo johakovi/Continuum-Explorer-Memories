@@ -12,7 +12,7 @@ android {
         minSdk = 28
         targetSdk = 37
         versionCode = 53
-        versionName = "M10.0.1" //Remember to change versionCode number in every update!
+        versionName = "10.0.1" //Remember to change versionCode number in every update!
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
