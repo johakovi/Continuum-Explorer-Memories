@@ -101,13 +101,13 @@ fun getImageResolution(context: Context, file: UniversalFile): String {
         } else if (docRef != null) {
             context.contentResolver.openInputStream(docRef.uri)
         } else {
-            null
+            try { file.provider.openInput(file.providerId) } catch (_: Exception) { null }
         }
         inputStream?.use { stream ->
             BitmapFactory.decodeStream(stream, null, options)
         }
         if (options.outWidth > 0 && options.outHeight > 0) {
-            return "${options.outWidth}x${options.outHeight}"
+            return "${options.outWidth} × ${options.outHeight}"
         }
         return context.getString(R.string.unknown_resolution)
     } catch (_: Exception) {

@@ -11,8 +11,8 @@ android {
         applicationId = "com.troikoss.continuum_explorer_memories"
         minSdk = 28
         targetSdk = 37
-        versionCode = 52
-        versionName = "M10" //Remember to change versionCode number in every update!
+        versionCode = 53
+        versionName = "M10.0.1" //Remember to change versionCode number in every update!
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

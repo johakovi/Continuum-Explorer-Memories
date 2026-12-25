@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
@@ -1052,6 +1053,18 @@ private fun ImagePropertiesPanel(
                         if (res.isNotEmpty() && res != "0x0" && res != "0 x 0") {
                             extraRes = res
                         }
+                    } else if (uri.scheme == "content") {
+                        fileNameString = uri.lastPathSegment ?: data.substringAfterLast('/')
+                        filePathString = data
+                        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        try {
+                            context.contentResolver.openInputStream(uri)?.use { stream ->
+                                BitmapFactory.decodeStream(stream, null, options)
+                            }
+                            if (options.outWidth > 0 && options.outHeight > 0) {
+                                extraRes = "${options.outWidth} × ${options.outHeight}"
+                            }
+                        } catch (_: Exception) {}
                     } else {
                         fileNameString = uri.lastPathSegment ?: data.substringAfterLast('/')
                         filePathString = data
@@ -1061,8 +1074,11 @@ private fun ImagePropertiesPanel(
         }
     }
 
-    val displayResolution = remember(imageSize, extraRes) {
-        if (imageSize.width > 0f && imageSize.height > 0f) {
+    val unknownResStr = stringResource(R.string.unknown_resolution)
+    val displayResolution = remember(imageSize, extraRes, unknownResStr) {
+        if (!extraRes.isNullOrEmpty() && extraRes != unknownResStr && extraRes != "0x0" && extraRes != "0 × 0") {
+            extraRes
+        } else if (imageSize.width > 0f && imageSize.height > 0f) {
             "${imageSize.width.toInt()} × ${imageSize.height.toInt()}"
         } else extraRes
     }
