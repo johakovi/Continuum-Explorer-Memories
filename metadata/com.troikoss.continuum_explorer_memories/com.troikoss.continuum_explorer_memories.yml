@@ -18,14 +18,14 @@ RepoType: git
 Repo: https://github.com/johakovi/Continuum-Explorer-Memories.git
 
 Builds:
-  - versionName: M10
+  - versionName: 10
     versionCode: 52
-    commit: M10
+    commit: 10
     subdir: app
     gradle: 
     - yes
 
 AutoUpdateMode: Version %v
 UpdateCheckMode: Tags
-CurrentVersion: M10
+CurrentVersion: 10
 CurrentVersionCode: 52
