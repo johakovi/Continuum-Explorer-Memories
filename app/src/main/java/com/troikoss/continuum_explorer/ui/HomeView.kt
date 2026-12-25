@@ -287,7 +287,12 @@ private fun getHomeItemData(id: String, configs: AppConfigurations, appState: Fi
         "apks" -> HomeItemData("apks", stringResource(R.string.nav_apks), Icons.Default.Android, R.drawable.ic_android_logo, R.drawable.ic_android_logo, configs.isApksVisible, { configs.toggleApksVisibility() }, { appState.navigateTo(null, null, libraryItem = LibraryItem.Apks) }, extendedColors.androidIcon)
         "games_manager" -> HomeItemData("games_manager", stringResource(R.string.nav_game_saves), Icons.Default.Gamepad, R.drawable.ic_nav_game, R.drawable.ic_nav_game_duo, configs.isGamesVisible, { configs.toggleGamesVisibility() }, { appState.navigateTo(null, null, libraryItem = LibraryItem.Games) }, extendedColors.gameIcon)
         "internal_storage" -> HomeItemData("internal_storage", stringResource(R.string.nav_internal_storage), Icons.Default.Storage, R.drawable.ic_storage, R.drawable.ic_storage_duo, configs.isInternalStorageVisible, { configs.toggleInternalStorageVisibility() }, { appState.navigateTo(Environment.getExternalStorageDirectory(), null) }, extendedColors.sidebarIcons)
-        "trash" -> HomeItemData("trash", stringResource(R.string.nav_trash), Icons.Default.Delete, R.drawable.ic_nav_trash, R.drawable.ic_nav_trash_duo, configs.isTrashVisible, { configs.toggleTrashVisibility() }, { appState.navigateTo(null, null, libraryItem = LibraryItem.RecycleBin) }, extendedColors.recycleBinIcon)
+        "trash" -> HomeItemData("trash", stringResource(R.string.nav_trash), Icons.Default.Delete, R.drawable.ic_nav_trash, R.drawable.ic_nav_trash_duo, configs.isTrashVisible, { configs.toggleTrashVisibility() }, {
+            val internalRoot = Environment.getExternalStorageDirectory()
+            val trashDir = File(internalRoot, ".Trash")
+            if (!trashDir.exists()) trashDir.mkdirs()
+            appState.navigateTo(trashDir, null, newRoot = internalRoot, libraryItem = LibraryItem.RecycleBin)
+        }, extendedColors.recycleBinIcon)
         "network_storages" -> HomeItemData("network_storages", stringResource(R.string.nav_network_storages), Icons.Default.Cloud, R.drawable.ic_network_home, R.drawable.ic_network_home, configs.isNetworkStoragesVisible, { configs.toggleNetworkStoragesVisibility() }, { appState.navigateTo(null, null, libraryItem = LibraryItem.NetworkStorages) }, extendedColors.sidebarIcons)
         else -> null
     }

@@ -826,17 +826,20 @@ class FileExplorerState(
                             else -> MusicManager.getMusicAlbumContents(context, currentPath!!.absolutePath)
                         }
                     }
-                    LibraryItem.RecycleBin -> if (currentPath != null) {
-                        val trashRoot = File(Environment.getExternalStorageDirectory(), ".Trash")
-                        if (currentPath!!.absolutePath == trashRoot.absolutePath) {
+                    LibraryItem.RecycleBin -> {
+                        val internalRoot = Environment.getExternalStorageDirectory()
+                        val trashRoot = File(internalRoot, ".Trash")
+                        if (!trashRoot.exists()) trashRoot.mkdirs()
+                        val targetDir = currentPath ?: trashRoot
+                        if (targetDir.absolutePath == trashRoot.absolutePath) {
                             migrateLegacyTrash(trashRoot)
                             val uuidDirs = trashRoot.listFiles()?.filter { it.name != ".metadata" && it.isDirectory } ?: emptyList()
                             uuidDirs.mapNotNull { it.listFiles()?.firstOrNull()?.toUniversal() }
                         } else {
-                            val rawFiles = currentPath!!.listFiles()?.toList() ?: emptyList()
+                            val rawFiles = targetDir.listFiles()?.toList() ?: emptyList()
                             rawFiles.filter { it.name != ".metadata" }.map { it.toUniversal() }
                         }
-                    } else emptyList()
+                    }
                     LibraryItem.InternalStorage -> LocalProvider.listChildren(Environment.getExternalStorageDirectory().absolutePath)
                     LibraryItem.None -> if (currentArchiveFile != null || currentArchiveUri != null) {
                         if (archiveCache == null) {
