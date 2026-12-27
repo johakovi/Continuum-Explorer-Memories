@@ -4,4 +4,5 @@
     <color name="ic_launcher_background_yellow">#FFC107</color>
     <color name="ic_launcher_background_black">#121212</color>
     <color name="ic_launcher_background_doodle">#F4F1EA</color>
+    <color name="ic_launcher_background_art">#FFFFFF</color>
 </resources>

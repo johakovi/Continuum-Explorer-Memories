@@ -27,8 +27,7 @@ enum class AppIconOption(
     ORIGINAL(R.string.app_icon_original, "", R.mipmap.ic_launcher),
     YELLOW(R.string.app_icon_yellow, "Yellow", R.mipmap.ic_launcher_yellow),
     BLACK(R.string.app_icon_black, "Black", R.mipmap.ic_launcher_black),
-    // TODO: Art (johakovi) app icon is WIP (will be a .png picture)
-    // ART(R.string.app_icon_art, "Art", R.mipmap.ic_launcher_art)
+    ART(R.string.app_icon_art, "Art", R.mipmap.ic_launcher_art)
 }
 
 enum class DetailsMode {
