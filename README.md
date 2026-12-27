@@ -1,5 +1,5 @@
 
-<img width="1700" height="460" alt="github-header-banner" src="https://github.com/user-attachments/assets/04766df2-3f7e-438d-8b75-cd798c177d2e" />
+[<img width="1700" height="460" alt="github-header-banner" src="https://github.com/user-attachments/assets/04766df2-3f7e-438d-8b75-cd798c177d2e" />](https://github.com/johakovi/Continuum-Explorer-Memories/releases)
 
 
 Multifunctional filemanager, for working with your files or just to play your media!
