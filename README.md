@@ -83,6 +83,6 @@ Let me know if there is something you want to this app!
 Like example theme integration for other android dekstop interfaces or other useful integrated apps/operations!
 
 
-[<img width="200" alt="ResizedImage_2026-06-06_21-34-05_9458" src="https://github.com/user-attachments/assets/ac4a76a6-62e8-447a-a89d-3842c5a97e8b" />](https://ko-fi.com/johakovi/tip)
+[<img width="200" alt="support_me_on_kofi_badge_beige" src="https://github.com/user-attachments/assets/bad44062-7ab0-4d4d-abb1-307ba975846d" />](https://ko-fi.com/johakovi/tip)
 
 
